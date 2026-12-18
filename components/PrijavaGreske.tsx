@@ -26,6 +26,7 @@ export default function PrijavaGreske({
   lang,
   pitanje,
   rezim,
+  samoIkonica = false,
   className = "",
 }: {
   t: Dict;
@@ -33,6 +34,8 @@ export default function PrijavaGreske({
   /** Bez pitanja je prijava za sajt uopšte. */
   pitanje?: Question;
   rezim?: Rezim;
+  /** Uz pitanje: tiha ikonica desno, da natpis ne stoji ispod svakog pitanja. */
+  samoIkonica?: boolean;
   className?: string;
 }) {
   const [otvorena, setOtvorena] = useState(false);
@@ -110,10 +113,14 @@ export default function PrijavaGreske({
         aria-expanded={otvorena}
         aria-controls={otvorena ? id : undefined}
         onClick={() => (otvorena ? zatvori() : setOtvorena(true))}
-        className="inline-flex min-h-11 items-center gap-2 text-sm text-text-muted transition-colors hover:text-text"
+        aria-label={samoIkonica ? t.prijavaDugme : undefined}
+        title={samoIkonica ? t.prijavaDugme : undefined}
+        className={`min-h-11 items-center gap-2 text-sm text-text-muted transition-colors hover:text-text ${
+          samoIkonica ? "-mr-3 ml-auto flex w-11 justify-center" : "inline-flex"
+        }`}
       >
         <MessageSquareWarning aria-hidden="true" strokeWidth={1.5} className="h-4 w-4 flex-none" />
-        {t.prijavaDugme}
+        {!samoIkonica && t.prijavaDugme}
       </button>
 
       {otvorena && (

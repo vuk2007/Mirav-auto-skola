@@ -129,7 +129,7 @@ function ExamQuestion({ slot, answers, drafts, onAnswer, onOrderingChange, t, la
   const text = bilingualText(question, lang);
 
   return (
-    <section id={examQuestionAnchor(number)} className="min-w-0 scroll-mt-4">
+    <section id={examQuestionAnchor(number)} className="min-w-0 scroll-mt-28">
       <h3 id={headingId} className="mb-4 font-display text-base leading-snug font-semibold sm:text-lg">
         <span className="tabular mr-2 text-accent-2">{number}.</span>
         <BilingualText text={text} />
@@ -190,7 +190,7 @@ function ExamQuestion({ slot, answers, drafts, onAnswer, onOrderingChange, t, la
         </div>
       )}
 
-      <PrijavaGreske t={t} lang={lang} pitanje={question} rezim="ispit" className="mt-1" />
+      <PrijavaGreske t={t} lang={lang} pitanje={question} rezim="ispit" samoIkonica className="mt-1 -mb-3" />
     </section>
   );
 }

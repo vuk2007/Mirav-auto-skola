@@ -69,6 +69,11 @@ export interface Dict {
   practiceStart: string;
   practiceResume: string;
   categoryLabel: string;
+  practiceByCategory: string;
+  practiceMistakes: string;
+  mistakesLabel: string;
+  resultByArea: string;
+  tryQuestion: string;
   examTitle: string;
   examDesc: string;
   examStart: string;
@@ -613,6 +618,11 @@ const me: Dict = {
   practiceStart: "Počni vježbu",
   practiceResume: "Nastavi gdje si stao",
   categoryLabel: "Kategorija",
+  practiceByCategory: "Vježbaj po kategoriji",
+  practiceMistakes: "Vježbaj ove greške",
+  mistakesLabel: "Moje greške",
+  resultByArea: "Po oblastima",
+  tryQuestion: "Probajte jedno pitanje",
   examTitle: "Simulacija ispita",
   examDesc:
     "Nasumična pitanja iz cijele baze, bez prikaza tačnog odgovora dok ispit traje. Na kraju dobijate bodove i ocjenu prolaza.",
@@ -1178,6 +1188,11 @@ const en: Dict = {
   practiceStart: "Start practice",
   practiceResume: "Resume where you left off",
   categoryLabel: "Category",
+  practiceByCategory: "Practise by category",
+  practiceMistakes: "Practise these mistakes",
+  mistakesLabel: "My mistakes",
+  resultByArea: "By topic",
+  tryQuestion: "Try a question",
   examTitle: "Exam simulation",
   examDesc:
     "Random questions from the whole bank, with no correct answers revealed while the exam runs. You get your score and a pass mark at the end.",
@@ -1740,6 +1755,11 @@ const sq: Dict = {
   practiceStart: "Fillo ushtrimin",
   practiceResume: "Vazhdo aty ku e le",
   categoryLabel: "Kategoria",
+  practiceByCategory: "Ushtro sipas kategorisë",
+  practiceMistakes: "Ushtro këto gabime",
+  mistakesLabel: "Gabimet e mia",
+  resultByArea: "Sipas fushave",
+  tryQuestion: "Provoni një pyetje",
   examTitle: "Simulim i provimit",
   examDesc:
     "Pyetje të rastësishme nga e gjithë baza, pa shfaqur përgjigjen e saktë derisa zgjat provimi. Në fund merrni pikët dhe vlerësimin e kalimit.",
@@ -2309,6 +2329,11 @@ const ru: Dict = {
   practiceStart: "Начать тренировку",
   practiceResume: "Продолжить с того же места",
   categoryLabel: "Категория",
+  practiceByCategory: "Тренировка по категориям",
+  practiceMistakes: "Отработать эти ошибки",
+  mistakesLabel: "Мои ошибки",
+  resultByArea: "По темам",
+  tryQuestion: "Попробуйте вопрос",
   examTitle: "Симуляция экзамена",
   examDesc:
     "Случайные вопросы из всей базы, правильные ответы не показываются до конца экзамена. В конце вы получаете баллы и оценку прохождения.",
@@ -2878,6 +2903,11 @@ const tr: Dict = {
   practiceStart: "Alıştırmaya başla",
   practiceResume: "Kaldığın yerden devam et",
   categoryLabel: "Kategori",
+  practiceByCategory: "Kategoriye göre çalış",
+  practiceMistakes: "Bu hataları çalış",
+  mistakesLabel: "Hatalarım",
+  resultByArea: "Konulara göre",
+  tryQuestion: "Bir soru deneyin",
   examTitle: "Sınav simülasyonu",
   examDesc:
     "Tüm bankadan rastgele sorular; sınav sürerken doğru cevaplar gösterilmez. Sonunda puanınızı ve geçme sınırını görürsünüz.",

@@ -8,12 +8,15 @@ export default function Timer({
   label,
   warning = false,
   stacked = false,
+  ariaLabel,
   className = "",
 }: {
   seconds: number;
   label?: string;
   warning?: boolean;
   stacked?: boolean;
+  /** Naziv za čitače ekrana kad nema vidljive oznake. */
+  ariaLabel?: string;
   className?: string;
 }) {
   const s = Math.max(0, Math.floor(seconds));
@@ -31,6 +34,7 @@ export default function Timer({
       <span
         className={`tabular font-display text-2xl leading-none font-bold tracking-tight ${warning ? "text-err" : "text-text"}`}
         role="timer"
+        aria-label={ariaLabel ? `${ariaLabel} ${mm}:${ss}` : undefined}
         aria-live="off"
       >
         {mm}:{ss}

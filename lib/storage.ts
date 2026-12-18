@@ -106,6 +106,8 @@ export interface PracticeState {
   index: number;
   correct: number;
   answered: number;
+  /** Vježbaju se greške sa ispita, a ne kategorija. */
+  mistakes?: boolean;
 }
 
 export function loadPractice(): PracticeState | null {
@@ -126,6 +128,7 @@ export function loadPractice(): PracticeState | null {
     index: v.index,
     correct: typeof v.correct === "number" ? v.correct : 0,
     answered: typeof v.answered === "number" ? v.answered : 0,
+    mistakes: v.mistakes === true,
   };
 }
 

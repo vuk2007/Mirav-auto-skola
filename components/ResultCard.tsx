@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, CircleCheck, CircleX, Lightbulb, X } from "lucide-react";
+import { BookOpen, Check, ChevronDown, CircleCheck, CircleX, Lightbulb, Minus, RotateCcw, X } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { PenaltyForQuestion } from "./PenaltyLoader";
@@ -31,6 +31,8 @@ interface ResultCardProps {
   records: Map<number, AnswerRecord>;
   /** Ispit je prekinut istekom vremena. */
   timedOut: boolean;
+  /** Pokreće vježbu samo sa pitanjima koja nijesu riješena tačno. */
+  onPracticeMistakes: (questions: readonly Question[]) => void;
   onRestart: () => void;
   onBackToLanding: () => void;
   onOpenLiterature: () => void;
@@ -50,6 +52,7 @@ export default function ResultCard({
   slots,
   records,
   timedOut,
+  onPracticeMistakes,
   onRestart,
   onBackToLanding,
   onOpenLiterature,
@@ -76,6 +79,18 @@ export default function ResultCard({
   const pages = [...new Set(slots.map((s) => s.page))].map((page) =>
     slots.filter((s) => s.page === page),
   );
+
+  // Bodovi po oblasti (ista oznaka kao na kartici pitanja); prva je ona na
+  // kojoj je izgubljeno najviše bodova, jer se tu vježbom najviše dobija.
+  const oblasti = new Map<string, { scored: number; max: number }>();
+  for (const s of slots) {
+    const naziv = t[badgeKey(s.question)];
+    const o = oblasti.get(naziv) ?? { scored: 0, max: 0 };
+    o.scored += records.get(s.question.id)?.points ?? 0;
+    o.max += s.points;
+    oblasti.set(naziv, o);
+  }
+  const poOblastima = [...oblasti].sort(([, a], [, b]) => b.max - b.scored - (a.max - a.scored));
 
   const Presuda = passed ? CircleCheck : CircleX;
 
@@ -133,22 +148,67 @@ export default function ResultCard({
         </dl>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button size="md" onClick={onRestart} className="w-full sm:w-auto">
+          {toReview.length > 0 && (
+            <Button
+              size="md"
+              arrow={false}
+              icon={<RotateCcw aria-hidden="true" strokeWidth={1.75} />}
+              onClick={() => onPracticeMistakes(toReview)}
+              className="w-full sm:w-auto"
+            >
+              {t.practiceMistakes} ({toReview.length})
+            </Button>
+          )}
+          <Button
+            variant={toReview.length > 0 ? "secondary" : "primary"}
+            arrow={toReview.length === 0}
+            size="md"
+            onClick={onRestart}
+            className="w-full sm:w-auto"
+          >
             {t.newExam}
           </Button>
-          <Button variant="secondary" size="md" onClick={onBackToLanding} className="w-full sm:w-auto">
-            {t.backToStart}
-          </Button>
-          <Button
-            variant="ghost"
-            icon={<BookOpen aria-hidden="true" strokeWidth={1.5} />}
-            onClick={onOpenLiterature}
-            className="sm:ml-auto"
-          >
-            {t.literature}
-          </Button>
+          <div className="-mx-2 -mb-2 flex basis-full flex-wrap items-center justify-between gap-x-4">
+            <Button variant="ghost" onClick={onBackToLanding}>
+              {t.backToStart}
+            </Button>
+            <Button
+              variant="ghost"
+              icon={<BookOpen aria-hidden="true" strokeWidth={1.5} />}
+              onClick={onOpenLiterature}
+            >
+              {t.literature}
+            </Button>
+          </div>
         </div>
       </GlassPanel>
+
+      {/* ── Gdje je kandidat slab ─────────────────────────────────────── */}
+      {poOblastima.length > 0 && (
+        <GlassPanel as="section" aria-label={t.resultByArea}>
+          <h3 className={`mb-4 ${OZNAKA} text-text-muted`}>{t.resultByArea}</h3>
+          <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {poOblastima.map(([naziv, o]) => {
+              const udio = Math.round((o.scored / o.max) * 100);
+              // Ista granica kao za cijeli ispit: 68 od 80.
+              const dobro = o.scored / o.max >= passPoints / maxPoints;
+              return (
+                <li key={naziv}>
+                  <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 font-medium">{naziv}</span>
+                    <span className={`tabular flex-none font-display font-bold ${dobro ? "text-ok" : "text-err"}`}>
+                      {o.scored}/{o.max}
+                    </span>
+                  </div>
+                  <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-glass-line">
+                    <div className={`h-full rounded-full ${dobro ? "bg-ok" : "bg-err"}`} style={{ width: `${udio}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </GlassPanel>
+      )}
 
       {/* ── Pregled po pitanjima: tačno/netačno i bodovi ─────────────── */}
       {slots.length > 0 && (
@@ -207,89 +267,107 @@ export default function ResultCard({
                 const bodovi = pointsOf.get(q.id) ?? 0;
 
                 return (
-                  <li key={q.id} className="py-6 last:pb-0">
-                    <div className="mb-3 flex flex-wrap items-center gap-2">
-                      <Badge tone="accent">{t[badgeKey(q)]}</Badge>
-                      <Badge tone={rec ? "err" : "neutral"}>{rec ? t.reviewWrong : t.reviewNoAnswer}</Badge>
-                      <Badge className="ml-auto">
-                        {bodovi} {pointsLabel(bodovi, lang)}
-                      </Badge>
-                    </div>
-
-                    <p className="mb-4 font-display leading-snug font-semibold">
-                      {numberOf.has(q.id) && (
-                        <span className="tabular mr-2 text-accent-2">{numberOf.get(q.id)}.</span>
-                      )}
-                      <BilingualText text={bilingualText(q, lang)} />
-                    </p>
-
-                    {q.image && (
-                      <div className="mb-4 flex justify-center overflow-hidden rounded-lg border border-glass-line bg-white p-3">
-                        <Image
-                          src={`/web_images/${q.image}`}
-                          alt=""
-                          width={w}
-                          height={h}
-                          loading="lazy"
-                          sizes={`(max-width: 640px) 100vw, ${w}px`}
-                          style={{ maxWidth: w }}
-                          className="h-auto w-full object-contain"
-                        />
-                      </div>
-                    )}
-
-                    {q.type === "ordering" ? (
-                      <ul className="space-y-2">
-                        {given?.kind === "ordering" && given.value.trim() !== "" && (
-                          <OdgovorRed tacno={false} oznaka={t.yourAnswerLabel}>
-                            <span className="tabular font-display text-lg font-bold tracking-[0.2em]">{given.value}</span>
-                          </OdgovorRed>
+                  <li key={q.id}>
+                    <details className="group">
+                      {/* Zatvoreno: broj i početak pitanja. Slika se učita tek kad se otvori. */}
+                      <summary className="flex cursor-pointer list-none items-start gap-3 py-4 [&::-webkit-details-marker]:hidden">
+                        {rec ? (
+                          <X aria-hidden="true" strokeWidth={2} className="mt-0.5 h-5 w-5 flex-none text-err" />
+                        ) : (
+                          <Minus aria-hidden="true" strokeWidth={2} className="mt-0.5 h-5 w-5 flex-none text-text-muted" />
                         )}
-                        <OdgovorRed tacno oznaka={t.correctAnswerLabel}>
-                          <span className="tabular font-display text-lg font-bold tracking-[0.2em]">
-                            {formatSequence(q.answer_sequence)}
-                          </span>
-                        </OdgovorRed>
-                      </ul>
-                    ) : (
-                      <ul className="space-y-2">
-                        {OPTION_KEYS.map((key) => {
-                          const isCorrect = q.correct === key;
-                          const isGiven = given?.kind === "choice" && given.value === key;
-                          if (!isCorrect && !isGiven) return null;
-                          return (
-                            <OdgovorRed
-                              key={key}
-                              tacno={isCorrect}
-                              oznaka={isCorrect ? t.correctAnswerLabel : t.yourAnswerLabel}
-                            >
-                              <span className="text-[0.9375rem] leading-snug">
-                                <span className="mr-1.5 font-display font-bold uppercase">{key})</span>
-                                <BilingualText text={bilingualOption(q, key, lang)} />
+                        <span className="sr-only">{rec ? t.reviewWrong : t.reviewNoAnswer}. </span>
+                        <span className="line-clamp-2 min-w-0 flex-1 font-display text-[0.9375rem] leading-snug font-semibold group-open:line-clamp-none">
+                          {numberOf.has(q.id) && (
+                            <span className="tabular mr-2 text-accent-2">{numberOf.get(q.id)}.</span>
+                          )}
+                          <BilingualText text={bilingualText(q, lang)} />
+                        </span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          strokeWidth={2}
+                          className="mt-0.5 h-5 w-5 flex-none text-text-muted transition-transform duration-200 group-open:rotate-180"
+                        />
+                      </summary>
+
+                      <div className="pb-5">
+                        <div className="mb-4 flex flex-wrap items-center gap-2">
+                          <Badge tone="accent">{t[badgeKey(q)]}</Badge>
+                          <Badge tone={rec ? "err" : "neutral"}>{rec ? t.reviewWrong : t.reviewNoAnswer}</Badge>
+                          <Badge className="ml-auto">
+                            {bodovi} {pointsLabel(bodovi, lang)}
+                          </Badge>
+                        </div>
+
+                        {q.image && (
+                          <div className="mb-4 flex justify-center overflow-hidden rounded-lg border border-glass-line bg-white p-3">
+                            <Image
+                              src={`/web_images/${q.image}`}
+                              alt=""
+                              width={w}
+                              height={h}
+                              loading="lazy"
+                              sizes={`(max-width: 640px) 100vw, ${w}px`}
+                              style={{ maxWidth: w }}
+                              className="h-auto w-full object-contain"
+                            />
+                          </div>
+                        )}
+
+                        {q.type === "ordering" ? (
+                          <ul className="space-y-2">
+                            {given?.kind === "ordering" && given.value.trim() !== "" && (
+                              <OdgovorRed tacno={false} oznaka={t.yourAnswerLabel}>
+                                <span className="tabular font-display text-lg font-bold tracking-[0.2em]">{given.value}</span>
+                              </OdgovorRed>
+                            )}
+                            <OdgovorRed tacno oznaka={t.correctAnswerLabel}>
+                              <span className="tabular font-display text-lg font-bold tracking-[0.2em]">
+                                {formatSequence(q.answer_sequence)}
                               </span>
                             </OdgovorRed>
-                          );
-                        })}
-                      </ul>
-                    )}
+                          </ul>
+                        ) : (
+                          <ul className="space-y-2">
+                            {OPTION_KEYS.map((key) => {
+                              const isCorrect = q.correct === key;
+                              const isGiven = given?.kind === "choice" && given.value === key;
+                              if (!isCorrect && !isGiven) return null;
+                              return (
+                                <OdgovorRed
+                                  key={key}
+                                  tacno={isCorrect}
+                                  oznaka={isCorrect ? t.correctAnswerLabel : t.yourAnswerLabel}
+                                >
+                                  <span className="text-[0.9375rem] leading-snug">
+                                    <span className="mr-1.5 font-display font-bold uppercase">{key})</span>
+                                    <BilingualText text={bilingualOption(q, key, lang)} />
+                                  </span>
+                                </OdgovorRed>
+                              );
+                            })}
+                          </ul>
+                        )}
 
-                    {/* Cijena ove greške; izostaje kad pitanju ne odgovara prekršaj. */}
-                    {PENALTIES_ENABLED && (
-                      <PenaltyForQuestion questionId={q.id} t={t} lang={lang} compact />
-                    )}
+                        {/* Cijena ove greške; izostaje kad pitanju ne odgovara prekršaj. */}
+                        {PENALTIES_ENABLED && (
+                          <PenaltyForQuestion questionId={q.id} t={t} lang={lang} compact />
+                        )}
 
-                    {/* Objašnjenje se prikazuje samo ako postoji u bazi. */}
-                    {q.explanation && (
-                      <div className="mt-4 flex gap-3">
-                        <Lightbulb aria-hidden="true" strokeWidth={1.5} className="mt-0.5 h-5 w-5 flex-none text-accent-2" />
-                        <div>
-                          <p className={`mb-1 ${OZNAKA} text-accent-2`}>{t.explanationTitle}</p>
-                          <p className="text-sm leading-relaxed text-text">{q.explanation}</p>
-                        </div>
+                        {/* Objašnjenje se prikazuje samo ako postoji u bazi. */}
+                        {q.explanation && (
+                          <div className="mt-4 flex gap-3">
+                            <Lightbulb aria-hidden="true" strokeWidth={1.5} className="mt-0.5 h-5 w-5 flex-none text-accent-2" />
+                            <div>
+                              <p className={`mb-1 ${OZNAKA} text-accent-2`}>{t.explanationTitle}</p>
+                              <p className="text-sm leading-relaxed text-text">{q.explanation}</p>
+                            </div>
+                          </div>
+                        )}
+
+                        <PrijavaGreske t={t} lang={lang} pitanje={q} rezim="rezultat" samoIkonica className="mt-1 -mb-3" />
                       </div>
-                    )}
-
-                    <PrijavaGreske t={t} lang={lang} pitanje={q} rezim="rezultat" className="mt-3" />
+                    </details>
                   </li>
                 );
               })}

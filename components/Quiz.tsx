@@ -36,6 +36,7 @@ import {
 import type {
   Answer,
   AnswerRecord,
+  ChoiceQuestion,
   Mode,
   OptionKey,
   Question,
@@ -54,7 +55,6 @@ import { ExamLanguageModal, ExamLanguageStrip } from "./ExamLanguageNotice";
 import SimulatorShell from "./sim/SimulatorShell";
 import { GamePage } from "./game/GameLoader";
 import Landing from "./Landing";
-import ProgressBar from "./ProgressBar";
 import QuestionCard from "./QuestionCard";
 import QuestionNav from "./QuestionNav";
 import ResultCard from "./ResultCard";
@@ -64,15 +64,19 @@ import GlassPanel from "./ui/GlassPanel";
 interface QuizProps {
   /** Ugrađena verzija drži razmake manjim. */
   compact?: boolean;
+  /** Pitanje za probu na početnoj (samo široki ekran); bez njega se ne crta. */
+  primjer?: ChoiceQuestion;
 }
 
-export default function Quiz({ compact = false }: QuizProps) {
+export default function Quiz({ compact = false, primjer }: QuizProps) {
   // Jezik i „nazad na početak" dolaze iz konteksta — dijeli ih zaglavlje sa logom.
   const { lang, t, homeNonce, setLiteratureOpen } = useApp();
 
   const [screen, setScreen] = useState<Screen>("landing");
   const [mode, setMode] = useState<Mode>("vjezba");
   const [category, setCategory] = useState<Category>("sve");
+  /** Vježbaju se greške sa posljednjeg ispita, pa kategorija ne važi. */
+  const [mistakes, setMistakes] = useState(false);
 
   /** Baza se učitava tek kad korisnik pokrene režim — landing je odmah vidljiv. */
   const [allQuestions, setAllQuestions] = useState<Question[] | null>(null);
@@ -99,6 +103,7 @@ export default function Quiz({ compact = false }: QuizProps) {
    */
   const [scrollTarget, setScrollTarget] = useState<{ number: number } | null>(null);
   const examTopRef = useRef<HTMLDivElement>(null);
+  const practiceTopRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Map<number, Answer>>(new Map());
   const [drafts, setDrafts] = useState<Map<number, string>>(new Map());
@@ -163,7 +168,7 @@ export default function Quiz({ compact = false }: QuizProps) {
 
   // ── Pokretanje režima ─────────────────────────────────────────────────────
   const startPractice = useCallback(
-    async (resume: PracticeState | null) => {
+    async (resume: PracticeState | null, izabrana: Category = "sve") => {
       setStarting(true);
       setLoadError(null);
       try {
@@ -175,6 +180,7 @@ export default function Quiz({ compact = false }: QuizProps) {
           // Ako se baza u međuvremenu promijenila, kreni iz početka.
           if (restored.length === resume.ids.length) {
             setCategory(resume.category);
+            setMistakes(resume.mistakes === true);
             setPool(restored);
             setIndex(Math.min(resume.index, restored.length - 1));
             setPracticeStats({ correct: resume.correct, answered: resume.answered });
@@ -188,7 +194,9 @@ export default function Quiz({ compact = false }: QuizProps) {
           setSaved(null);
         }
 
-        setPool(sample(filterByCategory(qs, category), PRACTICE_QUESTION_LIMIT));
+        setCategory(izabrana);
+        setMistakes(false);
+        setPool(sample(filterByCategory(qs, izabrana), PRACTICE_QUESTION_LIMIT));
         setMode("vjezba");
         setSecondsLeft(null);
         setDeadline(null);
@@ -199,7 +207,22 @@ export default function Quiz({ compact = false }: QuizProps) {
         setStarting(false);
       }
     },
-    [ensureQuestions, resetSession, category],
+    [ensureQuestions, resetSession],
+  );
+
+  /** Vježba samo onih pitanja koja na ispitu nijesu riješena tačno. */
+  const startMistakes = useCallback(
+    (questions: readonly Question[]) => {
+      resetSession();
+      setCategory("sve");
+      setMistakes(true);
+      setPool(shuffle(questions));
+      setMode("vjezba");
+      setSecondsLeft(null);
+      setDeadline(null);
+      setScreen("kviz");
+    },
+    [resetSession],
   );
 
   const startSimulator = useCallback(async () => {
@@ -280,6 +303,7 @@ export default function Quiz({ compact = false }: QuizProps) {
   const changeCategory = useCallback(
     (next: Category) => {
       setCategory(next);
+      setMistakes(false);
       if (screen === "kviz" && isPractice && allQuestions) {
         resetSession();
         setPool(sample(filterByCategory(allQuestions, next), PRACTICE_QUESTION_LIMIT));
@@ -367,8 +391,9 @@ export default function Quiz({ compact = false }: QuizProps) {
       index,
       correct: practiceStats.correct,
       answered: practiceStats.answered,
+      mistakes,
     });
-  }, [screen, isPractice, pool, index, category, practiceStats]);
+  }, [screen, isPractice, pool, index, category, practiceStats, mistakes]);
 
   // ── Odgovaranje ───────────────────────────────────────────────────────────
   const current = pool[index];
@@ -458,10 +483,15 @@ export default function Quiz({ compact = false }: QuizProps) {
     if (inSession && isHelperLang(lang)) setLanguageNotice({ then: () => {} });
   }, [lang, screen, mode]);
 
-  // Predaja se dešava na dnu duge stranice testa — rezultat mora krenuti od vrha.
+  // Svaki ekran kreće od vrha: dugmad za prelaz često stoje nisko na strani.
+  const prevScreen = useRef(screen);
   useEffect(() => {
-    if (screen === "rezultat") rootRef.current?.scrollIntoView({ block: "start" });
-  }, [screen]);
+    if (prevScreen.current === screen) return;
+    prevScreen.current = screen;
+    // U iframe-u se skroluje roditeljska strana, pa tamo cilja sam blok kviza.
+    if (compact) rootRef.current?.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }, [screen, compact]);
 
   /** Unos redoslijeda u vježbi — odgovor je tek potvrda (`handleOrderingSubmit`). */
   const handleOrderingChange = useCallback(
@@ -481,6 +511,9 @@ export default function Quiz({ compact = false }: QuizProps) {
 
   /** Vježba je neograničena: kad se krug završi, pitanja se premiješaju iz početka. */
   const handleNext = useCallback(() => {
+    // Dugme stoji pri dnu ekrana, pa sljedeće pitanje mora krenuti od svog vrha.
+    const vrh = practiceTopRef.current;
+    if (vrh && vrh.getBoundingClientRect().top < 0) vrh.scrollIntoView({ block: "start" });
     if (index + 1 < pool.length) {
       setIndex(index + 1);
       return;
@@ -583,9 +616,8 @@ export default function Quiz({ compact = false }: QuizProps) {
         <Landing
           t={t}
           lang={lang}
-          category={category}
-          onCategoryChange={setCategory}
-          onStartPractice={() => withLanguageNotice(() => void startPractice(null))}
+          primjer={primjer}
+          onStartPractice={(c) => withLanguageNotice(() => void startPractice(null, c))}
           onResumePractice={() => withLanguageNotice(() => void startPractice(saved))}
           onStartExam={() => void prepareExam()}
           onStartSimulator={() => void startSimulator()}
@@ -615,11 +647,13 @@ export default function Quiz({ compact = false }: QuizProps) {
       {screen === "kviz" && isGame && <GamePage showLanguage={false} />}
 
       {screen === "kviz" && !isSimulator && !isGame && (
-        <div className={`${compact ? "space-y-4" : "space-y-5"} ${siroko ? "exam-wide" : ""}`}>
+        <div ref={practiceTopRef} className={`scroll-mt-2 space-y-4 ${siroko ? "exam-wide" : ""}`}>
           <Controls
             mode={mode}
-            category={category}
+            category={mistakes ? null : category}
             onCategoryChange={changeCategory}
+            position={isPractice ? index + 1 : examPage}
+            positionTotal={isPractice ? pool.length : EXAM_PAGE_COUNT}
             poolSize={pool.length}
             correctCount={practiceStats.correct}
             answeredCount={isPractice ? practiceStats.answered : answeredInPool}
@@ -634,13 +668,6 @@ export default function Quiz({ compact = false }: QuizProps) {
               </GlassPanel>
             ) : current ? (
               <>
-                <ProgressBar
-                  current={index + 1}
-                  total={pool.length}
-                  label={`${t.question} ${index + 1} / ${pool.length}`}
-                  ariaLabel={t.progress}
-                />
-
                 <ExamLanguageStrip lang={lang} />
 
                 <QuestionCard
@@ -658,42 +685,36 @@ export default function Quiz({ compact = false }: QuizProps) {
                   lang={lang}
                 />
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <Button size="md" onClick={handleNext} disabled={!revealed}>
-                    {index + 1 < pool.length ? t.next : t.newRound}
-                  </Button>
-
-                  {revealed && (
+                {/* Ishod i „Sljedeće" ostaju pri dnu ekrana čim je odgovor dat. */}
+                {revealed && (
+                  <div className={`sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-glass-line bg-surface pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-soft sm:bottom-3 sm:mx-0 sm:rounded-xl sm:border sm:px-5 sm:pb-3 ${compact ? "-mx-3 px-3" : "-mx-4 px-4"}`}>
                     <p
-                      className={`flex items-center gap-2 font-display text-base font-bold sm:ml-auto ${
+                      className={`flex min-w-0 items-center gap-2 font-display text-sm leading-tight font-bold sm:text-base ${
                         currentCorrect ? "text-ok" : "text-err"
                       }`}
                       role="status"
                     >
                       {currentCorrect ? (
-                        <Check aria-hidden="true" strokeWidth={2} className="h-5 w-5" />
+                        <Check aria-hidden="true" strokeWidth={2} className="h-5 w-5 flex-none" />
                       ) : (
-                        <X aria-hidden="true" strokeWidth={2} className="h-5 w-5" />
+                        <X aria-hidden="true" strokeWidth={2} className="h-5 w-5 flex-none" />
                       )}
-                      {currentCorrect ? t.correctFeedback : t.wrongFeedback}
+                      <span className="sm:hidden">{currentCorrect ? t.correctAnswerLabel : t.reviewWrong}</span>
+                      <span className="hidden sm:inline">{currentCorrect ? t.correctFeedback : t.wrongFeedback}</span>
                     </p>
-                  )}
-                </div>
+                    <Button size="md" onClick={handleNext} className="max-w-[64%] flex-none">
+                      {index + 1 < pool.length ? t.next : t.newRound}
+                    </Button>
+                  </div>
+                )}
               </>
             ) : null
           ) : (
             <>
               {/* Simulacija ispita: stranica po stranica, kao pravi test. */}
-              <div ref={examTopRef} className="scroll-mt-4">
-                <ProgressBar
-                  current={examPage}
-                  total={EXAM_PAGE_COUNT}
-                  label={`${t.pageLabel} ${examPage} / ${EXAM_PAGE_COUNT}`}
-                  ariaLabel={t.progress}
-                />
+              <div ref={examTopRef} className="scroll-mt-28">
+                <ExamLanguageStrip lang={lang} />
               </div>
-
-              <ExamLanguageStrip lang={lang} />
 
               <ExamPage
                 key={examPage}
@@ -756,6 +777,7 @@ export default function Quiz({ compact = false }: QuizProps) {
           slots={examSlots}
           records={records}
           timedOut={timedOut}
+          onPracticeMistakes={(qs) => withLanguageNotice(() => startMistakes(qs))}
           onRestart={() => void prepareExam()}
           onBackToLanding={backToLanding}
           onOpenLiterature={() => setLiteratureOpen(true)}

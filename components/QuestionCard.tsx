@@ -143,7 +143,7 @@ export default function QuestionCard({
         <PenaltyForQuestion questionId={question.id} t={t} lang={lang} />
       )}
 
-      <PrijavaGreske t={t} lang={lang} pitanje={question} rezim="vjezba" className="mt-3" />
+      <PrijavaGreske t={t} lang={lang} pitanje={question} rezim="vjezba" samoIkonica className="mt-2 -mb-3" />
     </GlassPanel>
   );
 }
