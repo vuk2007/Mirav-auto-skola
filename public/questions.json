@@ -1639,7 +1639,7 @@
   },
   {
     "type": "text",
-    "text": "Brzina kretanja teretnog motornog vozila čija je najveća dozvoljena masa do 7 -500 kg ograničena je na:",
+    "text": "Brzina kretanja teretnog motornog vozila čija je najveća dozvoljena masa do 7500 kg ograničena je na:",
     "options": {
       "a": "80 km/h",
       "b": "70 km/h",
@@ -1653,25 +1653,25 @@
     "review_reason": [],
     "id": 40,
     "area": "I",
-    "text_en": "The speed of a goods motor vehicle whose maximum permissible mass is up to 7 -500 kg is limited to:",
+    "text_en": "The speed of a goods motor vehicle whose maximum permissible mass is up to 7500 kg is limited to:",
     "options_en": {
       "a": "80 km/h",
       "b": "70 km/h",
       "c": "60 km/h"
     },
-    "text_ru": "Скорость движения грузового механического транспортного средства, наибольшая разрешённая масса которого до 7 -500 кг, ограничена до:",
+    "text_ru": "Скорость движения грузового механического транспортного средства, наибольшая разрешённая масса которого до 7500 кг, ограничена до:",
     "options_ru": {
       "a": "80 км/ч",
       "b": "70 км/ч",
       "c": "60 км/ч"
     },
-    "text_sq": "Shpejtësia e lëvizjes së automjetit transportues me motor, masa më e madhe e lejuar e të cilit është deri në 7 -500 kg, është e kufizuar në:",
+    "text_sq": "Shpejtësia e lëvizjes së automjetit transportues me motor, masa më e madhe e lejuar e të cilit është deri në 7500 kg, është e kufizuar në:",
     "options_sq": {
       "a": "80 km/h",
       "b": "70 km/h",
       "c": "60 km/h"
     },
-    "text_tr": "İzin verilen azami kütlesi 7 -500 kg'a kadar olan yük motorlu aracının hızı şu değerle sınırlıdır:",
+    "text_tr": "İzin verilen azami kütlesi 7500 kg'a kadar olan yük motorlu aracının hızı şu değerle sınırlıdır:",
     "options_tr": {
       "a": "80 km/sa",
       "b": "70 km/sa",
@@ -4432,7 +4432,7 @@
     "type": "image",
     "text": "U prikazanoj situaciji vozilo 2 će:",
     "options": {
-      "a": "se zaustaviti i propustiti vozilo - 1",
+      "a": "se zaustaviti i propustiti vozilo 1",
       "b": "nastaviti kretanje ulijevo bez propuštanja vozila 1",
       "c": "se zaustaviti zbog znaka koji daje ovlašćeno lice"
     },
@@ -4714,11 +4714,11 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici prilikom skretanja ulijevo treba - da:",
+    "text": "U situaciji prikazanoj na slici prilikom skretanja ulijevo treba da:",
     "options": {
       "a": "nastavim kretanje bez propuštanja vozila 2, 3 i 4",
-      "b": "propustim vozila 3 i 4 .",
-      "c": "propustim vozila 2, 3 i 4 -"
+      "b": "propustim vozila 3 i 4",
+      "c": "propustim vozila 2, 3 i 4"
     },
     "correct": "c",
     "points": 4,
@@ -4890,7 +4890,7 @@
     "type": "image",
     "text": "Kako ćete postupiti u situaciji prikazanoj na slici:",
     "options": {
-      "a": "zaustaviću se ispred raskrsnice i propustiti vozilo - 2",
+      "a": "zaustaviću se ispred raskrsnice i propustiti vozilo 2",
       "b": "nastaviću kretanje pravo uz povećanu pažnju",
       "c": "nastaviću kretanje pravo bez propuštanja vozila 2"
     },
@@ -5414,7 +5414,7 @@
     "options": {
       "a": "vozilo 1 treba da propusti vozilo 2",
       "b": "vozilo 2 treba da ubrza kretanje i prođe ispred vozila 1",
-      "c": "vozilo 2 treba da propusti vozilo - 1"
+      "c": "vozilo 2 treba da propusti vozilo 1"
     },
     "correct": "c",
     "points": 3,
@@ -5675,7 +5675,7 @@
     "options": {
       "a": "nastaviću kretanje pravo kroz raskrsnicu",
       "b": "zaustaviću se ispred raskrnice i propustiti vozilo 2",
-      "c": "zaustaviću se ispred raskrsnice i propustiti vozilo - 3"
+      "c": "zaustaviću se ispred raskrsnice i propustiti vozilo 3"
     },
     "correct": "a",
     "points": 3,
@@ -7179,9 +7179,9 @@
     "type": "image",
     "text": "Kako ćete postupiti u situaciji prikazanoj na slici:",
     "options": {
-      "a": "zaustaviću se i propustiti vozilo - 3",
+      "a": "zaustaviću se i propustiti vozilo 3",
       "b": "nastaviću kretanje pravo iza vozila 2",
-      "c": "smanjiću brzinu kretanja i propustiti vozilo - 3"
+      "c": "smanjiću brzinu kretanja i propustiti vozilo 3"
     },
     "correct": "b",
     "points": 3,
@@ -7351,9 +7351,9 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji prikazanoj na slici: * nastaviću kretanje pravo kroz raskrnicu jer, je na semaforu",
+    "text": "Kako ćete postupiti u situaciji prikazanoj na slici:",
     "options": {
-      "a": "zeleno svijetlo",
+      "a": "nastaviću kretanje pravo kroz raskrnicu jer, je na semaforu zeleno svijetlo",
       "b": "neću ući u raskrsnicu zbog gustine saobraćaja",
       "c": "nastaviću kretanje udesno kroz raskrnicu"
     },
@@ -7366,27 +7366,27 @@
     "image": "p020_q83.jpg",
     "id": 178,
     "area": "III",
-    "text_en": "How will you act in the situation shown in the picture: * I will continue straight ahead through the intersection because at the traffic lights there is",
+    "text_en": "How will you act in the situation shown in the picture:",
     "options_en": {
-      "a": "a green light",
+      "a": "I will continue straight ahead through the intersection because the traffic light is green",
       "b": "I will not enter the intersection because of the density of traffic",
       "c": "I will continue driving to the right through the intersection"
     },
-    "text_ru": "Как вы поступите в ситуации, показанной на рисунке: * я продолжу движение прямо через перекрёсток, потому что на светофоре",
+    "text_ru": "Как вы поступите в ситуации, показанной на рисунке:",
     "options_ru": {
-      "a": "зелёный сигнал",
+      "a": "я продолжу движение прямо через перекрёсток, потому что на светофоре зелёный сигнал",
       "b": "я не выеду на перекрёсток из-за плотности движения",
       "c": "я продолжу движение направо через перекрёсток"
     },
-    "text_sq": "Si do të veproni në situatën e paraqitur në figurë: * do ta vazhdoj lëvizjen drejt nëpër kryqëzim sepse në semafor është",
+    "text_sq": "Si do të veproni në situatën e paraqitur në figurë:",
     "options_sq": {
-      "a": "drita e gjelbër",
+      "a": "do ta vazhdoj lëvizjen drejt nëpër kryqëzim sepse në semafor është drita e gjelbër",
       "b": "nuk do të hyj në kryqëzim për shkak të dendësisë së komunikacionit",
       "c": "do ta vazhdoj lëvizjen djathtas nëpër kryqëzim"
     },
-    "text_tr": "Resimde gösterilen durumda nasıl hareket edersiniz: * kavşaktan düz devam ederim, çünkü trafik ışığında",
+    "text_tr": "Resimde gösterilen durumda nasıl hareket edersiniz:",
     "options_tr": {
-      "a": "yeşil ışık yanıyor",
+      "a": "kavşaktan düz devam ederim, çünkü trafik ışığında yeşil ışık yanıyor",
       "b": "trafik yoğunluğu nedeniyle kavşağa girmem",
       "c": "kavşaktan sağa doğru devam ederim"
     },
@@ -11433,7 +11433,7 @@
     "text": "Na slici je prikazan saobraćajni znak:",
     "options": {
       "a": "prelaz puta preko željezničke pruge sa branicima ili polubranicima",
-      "b": "približavanje prelaz puta prelasku preko željezničke puta preko pruge željezničke bez branika pruge bez ili branika polubranika ili polubranika",
+      "b": "približavanje prelasku puta preko željezničke pruge bez branika ili polubranika",
       "c": "približavanje tramvajskoj pruzi"
     },
     "correct": "b",
@@ -11863,7 +11863,7 @@
     "text": "Na slici je prikazan saobraćajni znak:",
     "options": {
       "a": "put sa jednosmjernim saobraćajem za teretna i priključna vozila",
-      "b": "obavezan smjer za vrste vozila koje nijesu su date na znaku",
+      "b": "obavezan smjer za vrste vozila koje su date na znaku",
       "c": "obilaznica za određene vrste vozila"
     },
     "correct": "b",
@@ -11878,25 +11878,25 @@
     "text_en": "The road sign shown in the picture is:",
     "options_en": {
       "a": "one-way road for goods vehicles and trailers",
-      "b": "compulsory direction for the kinds of vehicles that are not shown on the sign",
+      "b": "compulsory direction for the kinds of vehicles that are shown on the sign",
       "c": "diversion for certain kinds of vehicles"
     },
     "text_ru": "На рисунке показан дорожный знак:",
     "options_ru": {
       "a": "дорога с односторонним движением для грузовых автомобилей и прицепов",
-      "b": "обязательное направление для видов транспортных средств, которые не указаны на знаке",
+      "b": "обязательное направление для видов транспортных средств, которые указаны на знаке",
       "c": "объезд для определённых видов транспортных средств"
     },
     "text_sq": "Në figurë është paraqitur shenja rrugore:",
     "options_sq": {
       "a": "rrugë me komunikacion njëkahësh për automjetet transportuese dhe rimorkiot",
-      "b": "kah i detyrueshëm për llojet e automjeteve që nuk janë dhënë në shenjë",
+      "b": "kah i detyrueshëm për llojet e automjeteve që janë dhënë në shenjë",
       "c": "rrugë rrethuese për lloje të caktuara automjetesh"
     },
     "text_tr": "Resimde gösterilen trafik levhası:",
     "options_tr": {
       "a": "yük araçları ve römorklar için tek yönlü yol",
-      "b": "levhada gösterilmeyen araç türleri için mecburi yön",
+      "b": "levhada gösterilen araç türleri için mecburi yön",
       "c": "belirli araç türleri için çevre yolu"
     },
     "kind": "znak"

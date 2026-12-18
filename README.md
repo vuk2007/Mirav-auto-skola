@@ -790,12 +790,9 @@ kandidatu**, ostalo je uglađivanje.
 - [ ] **Popraviti sliku pitanja 284** (`p033_q29.jpg`) — dopunska tabla je izvan granica
       fajla, pa se ne može popraviti isijecanjem. Treba ponovo isjeći iz izvornog PDF
       kataloga sa višim boxom. Izvorni PDF nije u repo-u.
-- [ ] **Potvrditi ispravku opcije c) pitanja 272.** Tekst je pokvaren na isti način kao kod
-      336 (parser je isprepleo dvije kolone): *„približavanje prelaz puta prelasku preko
-      željezničke puta preko pruge željezničke bez branika pruge bez ili branika polubranika
-      ili polubranika"*. Ispravan tekst je **„približavanje prelasku puta preko željezničke
-      pruge bez branika ili polubranika"** — potvrđuju ga EN/RU/AL prevodi iste opcije. To je
-      **tačan odgovor** tog pitanja, pa nije popravljeno bez potvrde.
+- [x] **Tekst pitanja usklađen sa ključem odgovora** (40, 107, 114, 118, 130, 136, 174, 178,
+      272, 282). Kod 282 b) ključ kaže „koje su date na znaku", pa su ispravljeni i prevodi.
+      Odgovori i bodovi nijesu mijenjani.
 - [ ] **Proći `/audit`** i izvesti `audit-report.json` — 281 sliku treba pogledati. Tek
       poslije toga ima smisla dirati logiku isijecanja u parseru.
 - [ ] **Dostaviti zvanične bodove po pitanju.** Naša baza daje ispit od ~103 boda umjesto

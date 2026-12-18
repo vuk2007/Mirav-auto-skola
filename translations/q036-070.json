@@ -99,15 +99,15 @@
     {
       "id": 40,
       "en": {
-        "text": "The speed of a goods motor vehicle whose maximum permissible mass is up to 7 -500 kg is limited to:",
+        "text": "The speed of a goods motor vehicle whose maximum permissible mass is up to 7500 kg is limited to:",
         "options": { "a": "80 km/h", "b": "70 km/h", "c": "60 km/h" }
       },
       "ru": {
-        "text": "Скорость движения грузового механического транспортного средства, наибольшая разрешённая масса которого до 7 -500 кг, ограничена до:",
+        "text": "Скорость движения грузового механического транспортного средства, наибольшая разрешённая масса которого до 7500 кг, ограничена до:",
         "options": { "a": "80 км/ч", "b": "70 км/ч", "c": "60 км/ч" }
       },
       "sq": {
-        "text": "Shpejtësia e lëvizjes së automjetit transportues me motor, masa më e madhe e lejuar e të cilit është deri në 7 -500 kg, është e kufizuar në:",
+        "text": "Shpejtësia e lëvizjes së automjetit transportues me motor, masa më e madhe e lejuar e të cilit është deri në 7500 kg, është e kufizuar në:",
         "options": { "a": "80 km/h", "b": "70 km/h", "c": "60 km/h" }
       }
     },

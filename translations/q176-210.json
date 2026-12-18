@@ -57,25 +57,25 @@
     {
       "id": 178,
       "en": {
-        "text": "How will you act in the situation shown in the picture: * I will continue straight ahead through the intersection because at the traffic lights there is",
+        "text": "How will you act in the situation shown in the picture:",
         "options": {
-          "a": "a green light",
+          "a": "I will continue straight ahead through the intersection because the traffic light is green",
           "b": "I will not enter the intersection because of the density of traffic",
           "c": "I will continue driving to the right through the intersection"
         }
       },
       "ru": {
-        "text": "Как вы поступите в ситуации, показанной на рисунке: * я продолжу движение прямо через перекрёсток, потому что на светофоре",
+        "text": "Как вы поступите в ситуации, показанной на рисунке:",
         "options": {
-          "a": "зелёный сигнал",
+          "a": "я продолжу движение прямо через перекрёсток, потому что на светофоре зелёный сигнал",
           "b": "я не выеду на перекрёсток из-за плотности движения",
           "c": "я продолжу движение направо через перекрёсток"
         }
       },
       "sq": {
-        "text": "Si do të veproni në situatën e paraqitur në figurë: * do ta vazhdoj lëvizjen drejt nëpër kryqëzim sepse në semafor është",
+        "text": "Si do të veproni në situatën e paraqitur në figurë:",
         "options": {
-          "a": "drita e gjelbër",
+          "a": "do ta vazhdoj lëvizjen drejt nëpër kryqëzim sepse në semafor është drita e gjelbër",
           "b": "nuk do të hyj në kryqëzim për shkak të dendësisë së komunikacionit",
           "c": "do ta vazhdoj lëvizjen djathtas nëpër kryqëzim"
         }

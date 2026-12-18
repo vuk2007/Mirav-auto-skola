@@ -33,7 +33,7 @@
         "text": "The road sign shown in the picture is:",
         "options": {
           "a": "one-way road for goods vehicles and trailers",
-          "b": "compulsory direction for the kinds of vehicles that are not shown on the sign",
+          "b": "compulsory direction for the kinds of vehicles that are shown on the sign",
           "c": "diversion for certain kinds of vehicles"
         }
       },
@@ -41,7 +41,7 @@
         "text": "На рисунке показан дорожный знак:",
         "options": {
           "a": "дорога с односторонним движением для грузовых автомобилей и прицепов",
-          "b": "обязательное направление для видов транспортных средств, которые не указаны на знаке",
+          "b": "обязательное направление для видов транспортных средств, которые указаны на знаке",
           "c": "объезд для определённых видов транспортных средств"
         }
       },
@@ -49,7 +49,7 @@
         "text": "Në figurë është paraqitur shenja rrugore:",
         "options": {
           "a": "rrugë me komunikacion njëkahësh për automjetet transportuese dhe rimorkiot",
-          "b": "kah i detyrueshëm për llojet e automjeteve që nuk janë dhënë në shenjë",
+          "b": "kah i detyrueshëm për llojet e automjeteve që janë dhënë në shenjë",
           "c": "rrugë rrethuese për lloje të caktuara automjetesh"
         }
       }
