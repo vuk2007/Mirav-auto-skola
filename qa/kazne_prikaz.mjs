@@ -36,41 +36,27 @@ info(`primjer: pitanje ${primjer.q.id} → „${primjer.kazna.naslov}"`);
 
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+p.setDefaultTimeout(8000);
 const mreza = [];
 p.on("response", (r) => { if (r.url().endsWith(".js") || r.url().endsWith(".json")) mreza.push(r.url()); });
 const errs = [];
 p.on("pageerror", (e) => errs.push(String(e)));
 
-/** Nađe traženo pitanje u vježbi i odgovori namjerno netačno. */
+/** Otvori vježbu tačno na traženom pitanju i odgovori namjerno netačno. */
 async function uVjezbiOdgovoriNetacno(q) {
+  // „Nastavi vježbu" vraća sačuvanu sesiju, pa se pitanje ne mora tražiti
+  // prolaskom kroz cijelu bazu.
   await p.goto(BASE, { waitUntil: "networkidle" });
-
-  // Suzi vježbu na kategoriju traženog pitanja. Bez toga obilazak zapne na
-  // prvom `ordering` pitanju — ono nema ponuđene odgovore, pa „Sljedeće" ostaje
-  // zaključano i petlja stane prije nego što stigne do cilja.
-  const filter = q.kind === "teorija" ? "Tekstualna" : q.kind === "znak" ? "Znaci" : "Raskrsnice";
-  await p.getByRole("button", { name: filter, exact: true }).click();
-
-  await p.getByRole("button", { name: /POČNI VJEŽBU/i }).click();
+  await p.evaluate((id) => localStorage.setItem("mirav.practice",
+    JSON.stringify({ category: "sve", ids: [id], index: 0, correct: 0, answered: 0 })), q.id);
+  await p.reload({ waitUntil: "networkidle" });
+  await p.getByRole("button", { name: /NASTAVI/i }).first().click();
   await p.waitForSelector("main article");
-  const cilj = ["a", "b", "c"].map((k) => q.options[k].trim()).join("|");
-  for (let i = 0; i < 440; i++) {
-    const vid = (await p.locator("main article > div > button").allInnerTexts())
-      .map((s) => s.replace(/^[✕\s]+/, "").trim());
-    if (vid.length === 3 && vid.join("|") === cilj) {
-      const tacan = ["a", "b", "c"].indexOf(q.correct);
-      await p.locator("main article > div > button").nth((tacan + 1) % 3).click();
-      await p.waitForTimeout(400);
-      return true;
-    }
-    if (vid.length === 3) await p.locator("main article > div > button").first().click();
-    else await p.locator("main article input[inputmode=numeric]").fill("9").catch(() => {});
-    const dalje = p.getByRole("button", { name: /SLJEDEĆE/i });
-    if (!(await dalje.isEnabled().catch(() => false))) break;
-    await dalje.click();
-    await p.waitForTimeout(60);
-  }
-  return false;
+  if (!(await p.locator("main article").innerText()).includes(q.options.a.trim())) return false;
+  const tacan = ["a", "b", "c"].indexOf(q.correct);
+  await p.locator("main article button[type=button]").filter({ hasText: q.options[["a", "b", "c"][(tacan + 1) % 3]].trim() }).first().click();
+  await p.waitForTimeout(600);
+  return true;
 }
 
 // ── 4.1 vježba: kazna se prikazuje poslije odgovora ────────────────────────
@@ -108,17 +94,24 @@ if (nepotvrdjena) {
   await p.locator("input[type=checkbox]").check();
   await p.locator("button:not([disabled])").filter({ hasText: /KRENI|POČNI|START/i }).last().click();
   await p.waitForSelector("[role=progressbar]");
-  const nav = p.locator("section[aria-label]").filter({ has: p.locator("ol") }).last();
+  // Ispit ima više pitanja po strani: na svakoj strani se odgovori na sve, pa
+  // se ide dalje dok ima „Sljedeće".
   let procurilo = 0;
-  const n = await nav.locator("ol button").count();
-  for (let i = 0; i < n; i++) {
-    await nav.locator("ol button").nth(i).click();
-    await p.locator("main article > div > button").first().click().catch(() => {});
-    await p.waitForTimeout(60);
-    const t = await p.locator("main article").innerText();
-    if (/KOLIKO BI OVO KOŠTALO|Kazna za ovaj prekršaj/i.test(t)) procurilo++;
+  let n = 0;
+  for (;;) {
+    // Broji se po sidru pitanja, jer jedna kartica može nositi dva pitanja.
+    const kartice = p.locator('main section[id^="ispitno-pitanje-"]');
+    for (let i = 0; i < (await kartice.count()); i++, n++) {
+      await kartice.nth(i).locator("label").first().click({ timeout: 800 }).catch(() => {});
+    }
+    await p.waitForTimeout(150);
+    procurilo += await p.locator("main article aside").count();
+    const dalje = p.getByRole("button", { name: /SLJEDEĆE|SLJEDEĆA/i });
+    if (!(await dalje.isVisible().catch(() => false))) break;
+    await dalje.click();
+    await p.waitForTimeout(250);
   }
-  ok(procurilo === 0, `tokom simulacije kazna se ne prikazuje ni na jednom od ${n} pitanja`);
+  ok(n === 40 && procurilo === 0, `tokom simulacije kazna se ne prikazuje ni na jednom od ${n} pitanja`);
 
   // ── 4.1 pregled grešaka: tu se prikazuje ────────────────────────────────
   await p.getByRole("button", { name: /ZAVRŠI ISPIT/i }).click();
@@ -127,8 +120,10 @@ if (nepotvrdjena) {
   await p.waitForTimeout(900);
   // U pregledu je okvir SKLOPLJEN — vidi se naslov okvira i iznos, ne naziv
   // kazne. Zato se traži zaglavlje, pa se okvir otvori i provjeri sadržaj.
+  // Svaka greška je i sama u zatvorenom `details`, pa se otvori prva sa kaznom.
   const zaglavlja = p.locator("main aside button");
   const koliko = await zaglavlja.count();
+  if (koliko > 0) await p.locator("main details").filter({ has: p.locator("aside") }).first().locator("summary").click();
   ok(koliko > 0, `u pregledu grešaka ima ${koliko} kazni (sklopljene)`);
   if (koliko > 0) {
     const prijeOtvaranja = await p.locator("main aside").first().innerText();

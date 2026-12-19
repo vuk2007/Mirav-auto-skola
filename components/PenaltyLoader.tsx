@@ -10,7 +10,7 @@
  * „Prekoračenje dozvoljene brzine" i polja `minEur`/`maxEur`.
  *
  * Ovako se komad koda sa kaznama traži sa mreže tek kad je
- * `NEXT_PUBLIC_KAZNE_ENABLED=true` i kad pitanju stvarno odgovara prekršaj.
+ * prikaz kazni uključen (`PENALTIES_ENABLED`) i kad pitanju stvarno odgovara prekršaj.
  *
  * `ssr: false` jer se kazna ionako prikazuje tek poslije odgovora korisnika —
  * na serveru se nema šta iscrtati.

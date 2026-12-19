@@ -30,7 +30,10 @@ if (!fs.existsSync(ULAZ_KAZNE) || !fs.existsSync(ULAZ_VEZA)) {
 const biblioteka = JSON.parse(fs.readFileSync(ULAZ_KAZNE, "utf8"));
 const veza = JSON.parse(fs.readFileSync(ULAZ_VEZA, "utf8"));
 
-const potvrdjene = biblioteka.kazne.filter((k) => k.status === "potvrdjeno");
+// `napomena` i `potvrdio` su interni — ne prikazuju se nigdje, pa i ne putuju.
+const potvrdjene = biblioteka.kazne
+  .filter((k) => k.status === "potvrdjeno")
+  .map(({ napomena: _n, potvrdio: _p, ...javno }) => javno);
 const idPotvrdjenih = new Set(potvrdjene.map((k) => k.id));
 
 // U javnu vezu ulaze samo pitanja koja pokazuju na POTVRĐENU kaznu. Pitanja

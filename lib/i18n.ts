@@ -1084,7 +1084,7 @@ const me: Dict = {
   penaltyTotal: "Ove greške bi u saobraćaju koštale",
   penaltyNote:
     "Informativno, po Zakonu o bezbjednosti saobraćaja na putevima. Konačan iznos određuje nadležni organ, a uz kaznu mogu ići i kazneni bodovi.",
-  penaltyLanguageNote: "Tekst kazne je na crnogorskom — potvrđuje ga instruktor auto-škole.",
+  penaltyLanguageNote: "Tekst kazne je na crnogorskom.",
   penaltyListTitle: "Kazne",
   penaltyListLead: "Novčane kazne po Zakonu o bezbjednosti saobraćaja na putevima. Iznosi su informativni — mjerodavan je važeći zakon i odluka nadležnog organa.",
   penaltyListSearch: "Traži kaznu",
@@ -1651,7 +1651,7 @@ const en: Dict = {
   penaltyTotal: "In traffic, these mistakes would cost",
   penaltyNote:
     "For information only, under the Road Traffic Safety Act. The final amount is set by the competent authority, and penalty points may be imposed as well.",
-  penaltyLanguageNote: "The penalty text is in Montenegrin — it is confirmed by a driving instructor.",
+  penaltyLanguageNote: "The penalty text is in Montenegrin.",
   penaltyListTitle: "Penalties",
   penaltyListLead: "Fines under the Road Traffic Safety Act. The amounts are informative — the law in force and the decision of the competent authority prevail.",
   penaltyListSearch: "Search penalties",
@@ -2223,7 +2223,7 @@ const sq: Dict = {
   penaltyTotal: "Në komunikacion, këto gabime do të kushtonin",
   penaltyNote:
     "Vetëm informative, sipas Ligjit për sigurinë e komunikacionit rrugor. Shumën përfundimtare e cakton organi kompetent dhe krahas gjobës mund të vijnë edhe pikë ndëshkuese.",
-  penaltyLanguageNote: "Teksti i dënimit është në malazezisht — e konfirmon instruktori i autoshkollës.",
+  penaltyLanguageNote: "Teksti i dënimit është në malazezisht.",
   penaltyListTitle: "Dënimet",
   penaltyListLead: "Gjobat sipas Ligjit për sigurinë e komunikacionit rrugor. Shumat janë informative — vlen ligji në fuqi dhe vendimi i organit kompetent.",
   penaltyListSearch: "Kërko dënim",
@@ -2797,7 +2797,7 @@ const ru: Dict = {
   penaltyTotal: "На дороге эти ошибки стоили бы",
   penaltyNote:
     "Информационно, по Закону о безопасности дорожного движения. Окончательную сумму определяет компетентный орган, а вместе со штрафом могут быть назначены и штрафные баллы.",
-  penaltyLanguageNote: "Текст штрафа на черногорском — его подтверждает инструктор автошколы.",
+  penaltyLanguageNote: "Текст штрафа на черногорском языке.",
   penaltyListTitle: "Штрафы",
   penaltyListLead: "Денежные штрафы по Закону о безопасности дорожного движения. Суммы информативны — решающими являются действующий закон и решение компетентного органа.",
   penaltyListSearch: "Поиск штрафа",
@@ -3366,7 +3366,7 @@ const tr: Dict = {
   penaltyTotal: "Trafikte bu hatalar size şuna mal olurdu",
   penaltyNote:
     "Yalnızca bilgi amaçlıdır, Yol Trafik Güvenliği Kanunu'na göre. Kesin tutarı yetkili kurum belirler; ayrıca ceza puanı da verilebilir.",
-  penaltyLanguageNote: "Ceza metni Karadağcadır — bir sürücü eğitmeni tarafından onaylanmıştır.",
+  penaltyLanguageNote: "Ceza metni Karadağcadır.",
   penaltyListTitle: "Cezalar",
   penaltyListLead: "Yol Trafik Güvenliği Kanunu'na göre para cezaları. Tutarlar bilgi amaçlıdır — yürürlükteki kanun ve yetkili kurumun kararı esastır.",
   penaltyListSearch: "Cezalarda ara",

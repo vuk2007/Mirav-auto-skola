@@ -21,8 +21,8 @@ interface ViolationCardProps {
 /**
  * Jedan prekršaj: naziv, šta se tačno desilo, pravilo, i kazna iz kataloga.
  *
- * Kazna se prikazuje samo ako je instruktorka potvrdi — dok nije, kartica
- * pokazuje pravilo bez iznosa. Podaci o kaznama dolaze dinamički (vidi
+ * Kazna se prikazuje samo ako je u biblioteci potvrđena i ako prekršaj ima
+ * vezu (`PENALTY_REF`) — inače kartica pokazuje pravilo bez iznosa. Podaci o kaznama dolaze dinamički (vidi
  * `PenaltyLoader.tsx`), pa dok je prikaz isključen ne putuju uopšte.
  */
 export default function ViolationCard({

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   KATEGORIJE,
-  formatIznos,
+  sankcijeKazne,
   moziPotvrditi,
   naslovUSlug,
   type Kazna,
@@ -26,6 +26,7 @@ const prazna = (): Omit<Kazna, "id"> => ({
   objasnjenje: "",
   iznos_min: null,
   iznos_max: null,
+  zatvor: null,
   kazneni_poeni: null,
   zabrana_upravljanja: null,
   clan: "",
@@ -81,6 +82,7 @@ export default function FormaKazne({ postojece, pregledao, onSacuvaj, onOdustani
       naslov: k.naslov.trim(),
       clan: k.clan.trim(),
       izvor: k.izvor.trim(),
+      zatvor: k.zatvor?.trim() || null,
       zabrana_upravljanja: k.zabrana_upravljanja?.trim() || null,
       napomena: k.napomena?.trim() || null,
       status: potvrdi ? "potvrdjeno" : "nepotvrdjeno",
@@ -112,7 +114,7 @@ export default function FormaKazne({ postojece, pregledao, onSacuvaj, onOdustani
               <ul className="space-y-0.5 text-muted">
                 {slicne.map((s) => (
                   <li key={s.id}>
-                    {s.naslov} <span className="text-xs">({formatIznos(s.iznos_min, s.iznos_max)})</span>
+                    {s.naslov} <span className="text-xs">({sankcijeKazne(s)[0] ?? "—"})</span>
                   </li>
                 ))}
               </ul>
@@ -175,11 +177,16 @@ export default function FormaKazne({ postojece, pregledao, onSacuvaj, onOdustani
           <p className="col-span-2 -mt-1 text-xs text-muted">
             Fiksan iznos — upišite isti broj u oba polja.
           </p>
+          <div className="col-span-2">
+            <label className={oznaka} htmlFor="zatvor">Zatvor (ako je predviđen)</label>
+            <input id="zatvor" className={polje} value={k.zatvor ?? ""}
+              onChange={(e) => postavi("zatvor", e.target.value)} placeholder="do 60 dana" />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={oznaka} htmlFor="poeni">Kazneni poeni</label>
+            <label className={oznaka} htmlFor="poeni">Kazneni bodovi</label>
             <input id="poeni" type="number" inputMode="numeric" className={polje}
               value={k.kazneni_poeni ?? ""} onChange={(e) => postavi("kazneni_poeni", broj(e.target.value))} />
           </div>
@@ -188,7 +195,7 @@ export default function FormaKazne({ postojece, pregledao, onSacuvaj, onOdustani
             <input id="zabrana" className={polje}
               value={k.zabrana_upravljanja ?? ""}
               onChange={(e) => postavi("zabrana_upravljanja", e.target.value)}
-              placeholder="3 mjeseca" />
+              placeholder="zabrana upravljanja 3 mjeseca" />
           </div>
         </div>
 

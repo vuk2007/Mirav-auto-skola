@@ -5,6 +5,9 @@ podešavanjima projekta na Vercelu i računar sa browserom.
 
 Zakon se mijenja. Kad se promijeni, ovo je postupak — ne treba zvati programera.
 
+> **Stanje 19. 12. 2026:** unos je gotov za svih 421 pitanje (116 kazni, prema
+> Sl. listu CG 111/2026). Za izmjenu iznosa dovoljan je korak 6.
+
 ---
 
 ## Ukratko
@@ -88,11 +91,15 @@ Dugme **„Potvrdi"** je zaključano dok ne upišete:
 
 - **član zakona** (npr. `čl. 318 st. 1 tač. 3`),
 - **izvor** (npr. `Sl. list CG 111/2026`),
-- i bar jednu sankciju — iznos, kazneni poeni ili zabrana upravljanja.
+- i bar jednu sankciju — iznos, zatvor, kazneni bodovi ili zabrana upravljanja.
 
 Bez člana se kazna ne može provjeriti, pa se ne može ni potvrditi.
 
 **Fiksan iznos** — upišite isti broj u „od" i „do".
+
+**Zatvor** — upišite samo trajanje, npr. `do 60 dana` ili `15–60 dana`. Uz iznos
+se prikazuje kao „500–1.000 € ili zatvor do 60 dana". Za prekršaje za koje je
+zatvor jedina kazna iznos ostavite prazan.
 
 ### Ostala dugmad
 

@@ -6,8 +6,8 @@ import type { BibliotekaKazni } from "@/lib/kazne";
 /**
  * Prekršaj u igri pokazuje na kaznu slug-om, a slug se nigdje ne provjerava u
  * vrijeme prevođenja. Ako se u katalogu preimenuje unos, kartica kazne prestane
- * da se prikazuje — i to tiho, jer je prazna kazna ionako uredno stanje dok
- * instruktorka nije potvrdila. Zato veza mora da ima test.
+ * da se prikazuje — i to tiho, jer je prazna kazna ionako uredno stanje. Zato
+ * veza mora da ima test.
  */
 const KATALOG = biblioteka as BibliotekaKazni;
 
@@ -20,12 +20,19 @@ describe("veza prekršaja i kataloga kazni", () => {
     }
   });
 
+  it("kazne koje zavise od mjesta prekršaja postoje u biblioteci", () => {
+    // Ove dvije igra ne čita iz tabele, nego ih bira u trenutku prekršaja.
+    const ids = new Set(KATALOG.kazne.map((k) => k.id));
+    expect(ids.has("pjesacki-prelaz-semafor")).toBe(true);
+    expect(ids.has("autoput-ukljucivanje")).toBe(true);
+  });
+
   it("prekršaj bez veze je namjerno takav, a ne zaboravljen", () => {
-    // `speeding` je stepenovan po brzini, pa se ne može svesti na jedan unos —
-    // bira se tek kad kazne budu potvrđene. Ostali moraju imati vezu.
+    // Sudar je posljedica drugog prekršaja, a za stajanje na slobodnom putu
+    // zakon nema odgovarajuću kaznu. Ostali moraju imati vezu.
     const bez = Object.entries(PENALTY_REF)
       .filter(([, ref]) => ref === null)
       .map(([tip]) => tip);
-    expect(bez).toEqual(["speeding"]);
+    expect(bez).toEqual(["collision", "obstruction"]);
   });
 });

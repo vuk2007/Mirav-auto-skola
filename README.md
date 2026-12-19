@@ -657,9 +657,24 @@ Migracija je iznose ostavila **prazne**, a stare vrijednosti prebacila u
 iznos, kroz sto unosa bi se samo kliktalo „potvrdi" na brojeve koje niko nije
 provjerio — a to je problem koji se rješava.
 
-> **Stanje:** 0 od 44 kazni potvrđeno, 0 od 421 pitanja pregledano. Dok se to ne
-> promijeni, `NEXT_PUBLIC_KAZNE_ENABLED` ostaje `false` i kandidat ne vidi
-> nijednu kaznu.
+> **Stanje (19. 12. 2026):** 116 kazni, sve potvrđene prema tekstu zakona; svih
+> 421 pitanja pregledano — 261 sa kaznom, 160 bez kazne. Prikaz je
+> podrazumijevano uključen; gasi ga `NEXT_PUBLIC_KAZNE_ENABLED=false` na Vercelu,
+> uz novi deploy.
+
+**Odakle su iznosi.** Novčani rasponi, bodovi, zabrane i zatvor su iz izmjena
+zakona u [Sl. listu CG 111/2026](https://www.sluzbenilist.me/propisi/396630/download).
+Opisi prekršaja koje te izmjene nijesu dirale su iz
+[prečišćenog teksta](https://www.paragraf.me) od 31. 3. 2021, pa treba provjeriti
+da li ih je neka izmjena između ta dva datuma promijenila. Tačke u čl. 324 su po
+novoj numeraciji (tač. 4 je brisana).
+
+**Kad pitanje dobija kaznu:** kad je pogrešan odgovor, ili radnja o kojoj pitanje
+govori, prekršaj. Bez kazne su definicije, prva pomoć, tehnika vozila, znakovi
+upozorenja i obavještenja, i situacije u kojima kandidat ima prednost.
+
+Igra veže prekršaj za kaznu preko `PENALTY_REF` u `lib/game/sim/world.ts`.
+Cjelovitost podataka i veza čuvaju `lib/kazne.test.ts` i `lib/game/ui/kazne.test.ts`.
 
 ### Objašnjenja i prevodi pitanja
 
@@ -775,12 +790,8 @@ kandidatu**, ostalo je uglađivanje.
 
 **Tačnost sadržaja**
 
-- [ ] **Provjeriti sve iznose kazni** naspram Sl. lista 111/2026. Nijedan od 39 prekršaja
-      nema `verified: true`; oba izvora (naš i referentni spisak) su medijska. Sl. list je
-      objavljen kao slike stranica, pa treba OCR. Dok to ne bude gotovo, kazne se mogu
-      isključiti jednim potezom: `PENALTIES_ENABLED = false` u `lib/config.ts`.
-- [ ] **Pregledati vezu pitanje → prekršaj** u `lib/penaltyMap.ts` (generisan, 384/421
-      mapirano). Veza je stručna procjena, ne pravni stav.
+- [ ] **Provjeriti opise prekršaja** koje Sl. list 111/2026 nije mijenjao: uzeti su iz
+      prečišćenog teksta od 31. 3. 2021 (vidi „Kazne"). Iznosi su iz Sl. lista 111/2026.
 - [ ] **Provjeriti tvrdnje u uputstvu prije ispita** (`lib/examBriefing.ts`): dokumenti,
       odjeća, rok važenja od godinu dana. Preuzete su iz uobičajene prakse auto-škola i
       **nijesu provjerene uz važeći Pravilnik**.

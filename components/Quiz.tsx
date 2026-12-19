@@ -586,7 +586,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
               {/* Spisak kazni; link izostaje kad je prikaz isključen ili kad nema
                   nijedne potvrđene kazne. */}
               <div className="ml-auto flex items-center gap-5">
-                {PENALTIES_ENABLED && <LinkKazne t={t} />}
+                {PENALTIES_ENABLED && <LinkKazne t={t} noviTab />}
                 <button
                   type="button"
                   onClick={() => setLiteratureOpen(true)}

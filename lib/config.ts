@@ -204,13 +204,10 @@ export const LITERATURE: readonly { title: string; url: string }[] = [
 /**
  * Prikaz novčane kazne uz grešku.
  *
- * **Podrazumijevano ISKLJUČENO.** Iznosi u `lib/penalties.ts` su parsirani
- * automatski i nijedan nije potvrdio čovjek (0 od 39 — vidi `qa/izvjestaj.md`).
- * Dok instruktorka ne prođe kroz pitanja i ne potvrdi kazne, ništa se ne
- * prikazuje kandidatu.
+ * **Podrazumijevano UKLJUČENO** od 19. 12. 2026, kad su kazne unesene za sva
+ * pitanja prema Sl. listu CG 111/2026 (vidi README, „Kazne").
  *
- * Pali se sa `NEXT_PUBLIC_KAZNE_ENABLED=true` u okruženju. Promjenljiva se
+ * Gasi se sa `NEXT_PUBLIC_KAZNE_ENABLED=false` u okruženju. Promjenljiva se
  * ugrađuje u build, pa poslije njene izmjene treba ponovo deployovati.
- * Ako nije postavljena, vrijednost je `false` — bezbjedno podrazumijevano.
  */
-export const PENALTIES_ENABLED = process.env.NEXT_PUBLIC_KAZNE_ENABLED === "true";
+export const PENALTIES_ENABLED = process.env.NEXT_PUBLIC_KAZNE_ENABLED !== "false";

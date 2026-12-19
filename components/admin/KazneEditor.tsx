@@ -7,7 +7,7 @@ import pocetnaVeza from "@/data/pitanje-kazna.json";
 import { imageSize } from "@/lib/imageSizes";
 import {
   PRAZNO_STANJE,
-  formatIznos,
+  sankcijeKazne,
   upozorenja as izracunajUpozorenja,
   type BibliotekaKazni,
   type Kazna,
@@ -403,7 +403,7 @@ export default function KazneEditor() {
                           }`}>
                           <span className="font-semibold">{k.naslov}</span>
                           <span className="block text-xs text-muted">
-                            {k.kategorija} · {formatIznos(k.iznos_min, k.iznos_max)} · {k.clan || "bez člana"}
+                            {k.kategorija} · {sankcijeKazne(k)[0] ?? "—"} · {k.clan || "bez člana"}
                             {k.status === "nepotvrdjeno" && " · nepotvrđeno"}
                             {koristi.get(k.id) ? ` · koristi ${koristi.get(k.id)} pitanja` : ""}
                           </span>
@@ -531,7 +531,7 @@ export default function KazneEditor() {
                       className="w-full rounded border-2 border-line p-2.5 text-left hover:border-blue">
                       <span className="font-semibold">{k.naslov}</span>
                       <span className="block text-xs text-muted">
-                        {k.kategorija} · {formatIznos(k.iznos_min, k.iznos_max)} ·{" "}
+                        {k.kategorija} · {sankcijeKazne(k)[0] ?? "—"} ·{" "}
                         {k.clan || "bez člana"} ·{" "}
                         <span className={k.status === "potvrdjeno" ? "text-green" : "text-red"}>
                           {k.status === "potvrdjeno" ? "potvrđeno" : "nepotvrđeno"}

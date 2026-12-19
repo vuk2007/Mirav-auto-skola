@@ -22,7 +22,7 @@ import { useState } from "react";
 import biblioteka from "@/data/javno/kazne.json";
 import vezaPodaci from "@/data/javno/pitanje-kazna.json";
 import type { Dict, Lang } from "@/lib/i18n";
-import { formatIznos, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
+import { sankcijeKazne, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
 
 // `data/javno/` sadrži SAMO potvrđene kazne — pravi ga
 // `scripts/gen-kazne-javne.mjs` prije svakog builda. Uvoz punog `data/kazne.json`
@@ -68,11 +68,7 @@ function KaznaKartica({
 }) {
   const [otvoreno, setOtvoreno] = useState(!compact);
 
-  const sankcije = [
-    formatIznos(kazna.iznos_min, kazna.iznos_max),
-    kazna.kazneni_poeni != null ? `${kazna.kazneni_poeni} kaznenih poena` : null,
-    kazna.zabrana_upravljanja,
-  ].filter((x): x is string => Boolean(x) && x !== "—");
+  const sankcije = sankcijeKazne(kazna);
 
   return (
     // Razdjelnik, a ne kartica u kartici: kazna uvijek stoji unutar panela
@@ -85,10 +81,14 @@ function KaznaKartica({
         className="flex min-h-11 w-full items-center gap-3 text-left"
       >
         <Scale aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 flex-none text-accent-2" />
-        <span className="min-w-0 flex-1 font-display text-[0.6875rem] font-semibold tracking-[var(--tracking-label)] text-accent-2 uppercase">
-          {t.penaltyTitle}
+        {/* Iznos ispod naslova, a ne pored: „500–1.000 € ili zatvor do 60 dana" ne
+            staje u isti red na telefonu. Kad je otvoreno, isti iznos već stoji niže. */}
+        <span className="min-w-0 flex-1 py-1">
+          <span className="block font-display text-[0.6875rem] font-semibold tracking-[var(--tracking-caps)] text-accent-2 uppercase">
+            {t.penaltyTitle}
+          </span>
+          {!otvoreno && <span className="tabular block font-display text-sm font-bold">{sankcije[0]}</span>}
         </span>
-        <span className="tabular font-display text-sm font-bold whitespace-nowrap">{sankcije[0]}</span>
         <ChevronDown
           aria-hidden="true"
           strokeWidth={1.5}
@@ -164,12 +164,17 @@ export function PenaltyForRef({
  * razloga kao i sve ostalo ovdje: da se podaci o kaznama ne povlače dok je
  * prikaz isključen. Link izostaje i kad nema nijedne potvrđene kazne — vodio
  * bi na stranicu koja je tada 404.
+ *
+ * `noviTab` je za ugrađenu verziju: /kazne se ne smije otvoriti u okviru na
+ * mirav.me (`X-Frame-Options`), pa bi tu ostala prazna površina.
  */
-export function LinkKazne({ t }: { t: Dict }) {
+export function LinkKazne({ t, noviTab = false }: { t: Dict; noviTab?: boolean }) {
   if (!imaPotvrdjenih()) return null;
   return (
     <a
       href="/kazne"
+      target={noviTab ? "_blank" : undefined}
+      rel={noviTab ? "noopener" : undefined}
       className="inline-flex min-h-11 items-center font-display text-[0.6875rem] font-semibold tracking-[var(--tracking-caps)] text-text-muted uppercase transition-colors hover:text-text"
     >
       {t.penaltyListTitle}

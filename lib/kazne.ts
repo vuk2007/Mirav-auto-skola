@@ -26,6 +26,12 @@ export interface Kazna {
   /** U eurima. Fiksan iznos → `iznos_min === iznos_max`. */
   iznos_min: number | null;
   iznos_max: number | null;
+  /**
+   * Trajanje zatvora: „15–60 dana" ili „do 60 dana". Uz iznos se čita kao
+   * „500–1.000 € ili zatvor do 60 dana", a bez iznosa je zatvor jedina kazna
+   * (čl. 317a). Neobavezno, jer ga stariji preuzeti fajlovi nemaju.
+   */
+  zatvor?: string | null;
   kazneni_poeni: number | null;
   zabrana_upravljanja: string | null;
   /** OBAVEZNO: „čl. 318 st. 1 tač. 3". Bez ovoga se kazna ne može potvrditi. */
@@ -85,12 +91,16 @@ export const KATEGORIJE = [
   "Alkohol i psihoaktivne materije",
   "Prvenstvo prolaza",
   "Preticanje i mimoilaženje",
+  "Kretanje i manevri",
   "Pješaci i biciklisti",
   "Saobraćajna signalizacija",
   "Parkiranje i zaustavljanje",
   "Oprema i putnici",
+  "Teret i vuča",
   "Dokumenta i vozilo",
-  "Svjetla i vidljivost",
+  "Svjetla i zvučni znaci",
+  "Autoput i brza saobraćajnica",
+  "Željeznička pruga",
   "Saobraćajna nezgoda",
   "Ostalo",
 ] as const;
@@ -102,7 +112,7 @@ export function jePotvrdjena(k: Kazna): boolean {
 
 /**
  * Da li se kazna može potvrditi. Član i izvor su obavezni, i mora postojati bar
- * jedna sankcija — iznos, kazneni poeni ili zabrana. Kazna bez ijedne sankcije
+ * jedna sankcija — iznos, zatvor, kazneni bodovi ili zabrana. Kazna bez ijedne sankcije
  * ne kaže kandidatu ništa, a kazna bez člana se ne može provjeriti.
  */
 export function moziPotvrditi(k: Partial<Kazna>): { moze: boolean; razlozi: string[] } {
@@ -112,10 +122,11 @@ export function moziPotvrditi(k: Partial<Kazna>): { moze: boolean; razlozi: stri
   if (!k.naslov?.trim()) razlozi.push("nedostaje naslov");
 
   const imaIznos = k.iznos_min != null || k.iznos_max != null;
+  const imaZatvor = Boolean(k.zatvor?.trim());
   const imaPoene = k.kazneni_poeni != null;
   const imaZabranu = Boolean(k.zabrana_upravljanja?.trim());
-  if (!imaIznos && !imaPoene && !imaZabranu) {
-    razlozi.push("nema nijedne sankcije (iznos, kazneni poeni ili zabrana)");
+  if (!imaIznos && !imaZatvor && !imaPoene && !imaZabranu) {
+    razlozi.push("nema nijedne sankcije (iznos, zatvor, kazneni bodovi ili zabrana)");
   }
   if (k.iznos_min != null && k.iznos_max != null && k.iznos_min > k.iznos_max) {
     razlozi.push("najmanji iznos je veći od najvećeg");
@@ -123,11 +134,44 @@ export function moziPotvrditi(k: Partial<Kazna>): { moze: boolean; razlozi: stri
   return { moze: razlozi.length === 0, razlozi };
 }
 
-/** Iznos u čitljivom obliku: „150 €", „150–400 €" ili „—". */
+/**
+ * 1000 → „1.000". Ručno, a ne preko `toLocaleString`, jer neki browseri nemaju
+ * podatke za crnogorski, pa bi isti iznos na dva uređaja izgledao različito.
+ */
+const saTackom = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+
+/** Iznos u čitljivom obliku: „150 €", „500–1.000 €" ili „—". */
 export function formatIznos(min: number | null, max: number | null): string {
   if (min == null && max == null) return "—";
-  if (min != null && max != null) return min === max ? `${min} €` : `${min}–${max} €`;
-  return `${min ?? max} €`;
+  if (min != null && max != null) {
+    return min === max ? `${saTackom(min)} €` : `${saTackom(min)}–${saTackom(max)} €`;
+  }
+  return `${saTackom((min ?? max) as number)} €`;
+}
+
+/** „1 kazneni bod", „2 kaznena boda", „5 kaznenih bodova". */
+export function formatBodovi(n: number): string {
+  const d = n % 10;
+  const s = n % 100;
+  if (d === 1 && s !== 11) return `${n} kazneni bod`;
+  if (d >= 2 && d <= 4 && (s < 12 || s > 14)) return `${n} kaznena boda`;
+  return `${n} kaznenih bodova`;
+}
+
+/**
+ * Sankcije redom kojim se prikazuju. Prva je glavna (novac, zatvor ili oboje),
+ * ostale idu sitnije ispod nje. Jedno mjesto za kviz, igru i spisak, da se ista
+ * kazna svuda čita isto.
+ */
+export function sankcijeKazne(k: Kazna): string[] {
+  const iznos = formatIznos(k.iznos_min, k.iznos_max);
+  const zatvor = k.zatvor?.trim() ? `zatvor ${k.zatvor.trim()}` : null;
+  const glavna = iznos !== "—" && zatvor ? `${iznos} ili ${zatvor}` : iznos !== "—" ? iznos : zatvor;
+  return [
+    glavna,
+    k.kazneni_poeni != null ? formatBodovi(k.kazneni_poeni) : null,
+    k.zabrana_upravljanja?.trim() || null,
+  ].filter((x): x is string => Boolean(x));
 }
 
 /** Slug iz naslova: „Prekoračenje brzine u naselju" → „prekoracenje-brzine-u-naselju". */

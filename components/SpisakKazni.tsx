@@ -3,7 +3,7 @@
 import { Scale, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import biblioteka from "@/data/javno/kazne.json";
-import { formatIznos, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
+import { sankcijeKazne, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
 import { useApp } from "./AppProvider";
 import GlassPanel from "./ui/GlassPanel";
 import SectionLabel from "./ui/SectionLabel";
@@ -88,11 +88,7 @@ export default function SpisakKazni() {
           <SectionLabel as="h2">{kategorija}</SectionLabel>
           <ul className="mt-2 divide-y divide-glass-line">
             {kazne.map((k) => {
-              const sankcije = [
-                formatIznos(k.iznos_min, k.iznos_max),
-                k.kazneni_poeni != null ? `${k.kazneni_poeni} kaznenih poena` : null,
-                k.zabrana_upravljanja,
-              ].filter((x): x is string => Boolean(x) && x !== "—");
+              const sankcije = sankcijeKazne(k);
               return (
                 <li key={k.id} className="flex gap-4 py-4 last:pb-0">
                   <Scale aria-hidden="true" strokeWidth={1.5} className="mt-0.5 h-5 w-5 flex-none text-accent-2" />

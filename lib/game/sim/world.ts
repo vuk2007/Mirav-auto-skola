@@ -179,46 +179,49 @@ import { whoYields, type EffectiveControl, type YieldParty } from "@/lib/simRule
 export const PLAYER_ID = "player";
 
 /**
- * Veza prekršaja i stavke iz kataloga kazni (`data/kazne.json`).
+ * Veza prekršaja i stavke iz biblioteke kazni (`data/kazne.json`), po tekstu
+ * zakona (Sl. list CG 111/2026).
+ *
+ * `null` znači da za događaj u igri nema jedne kazne koja bi se tačno navela —
+ * bolje bez kazne nego sa približnom. Dva prekršaja zavise od mjesta, pa ih
+ * `add` dobija posebno: pješak na prelazu i nebezbjedna promjena trake.
  *
  * Izvezeno zbog testa: pogrešan slug se ne primijeti nikako drugačije — kartica
- * kazne bi jednostavno ostala prazna i onda kad instruktorka kaznu potvrdi.
+ * kazne bi jednostavno ostala prazna.
  */
 export const PENALTY_REF: Readonly<Record<Violation["type"], string | null>> = {
   rightOfWay: "prvenstvo",
   stopSign: "signalizacija",
   redLight: "crveno",
-  collision: "nezgoda",
-  obstruction: "ometanje-vozaca",
-  speeding: null, // stepenovano po brzini — bira se tek kad kazne budu potvrđene
+  // Sudar je posljedica, a ne prekršaj: kažnjava se ono što je do njega dovelo.
+  collision: null,
+  // Stajanje na slobodnom putu zakon kažnjava samo kao zaustavljanje na
+  // nedozvoljenom mjestu ili sporu vožnju, a ovdje nije nijedno.
+  obstruction: null,
+  // Kazna ide po stepenu prekoračenja; ova stavka daje cijeli raspon.
+  speeding: "brzina",
   pedestrian: "pjesacki-prelaz",
   officer: "policija",
-  // Propust oko pokazivača spada pod nepropisno skretanje — najbliža stavka u
-  // katalogu. Kad instruktorka potvrdi tačan član, mijenja se ovdje.
-  indicatorMissing: "skretanje",
-  indicatorWrong: "skretanje",
-  indicatorLate: "skretanje",
-  indicatorLeftOn: "skretanje",
-  // Autoput: najbliže stavke iz kataloga. Kad instruktorka potvrdi tačne
-  // članove, mijenja se ovdje.
-  unsafeMerge: "preticanje",
+  indicatorMissing: "pokazivac",
+  indicatorWrong: "pokazivac",
+  indicatorLate: "pokazivac",
+  indicatorLeftOn: "pokazivac",
+  // Autoput
+  unsafeMerge: "manevar",
   stoppedOnRamp: "autoput",
-  hardShoulder: "autoput",
-  tooSlow: "autoput",
-  tailgating: "autoput",
-  brakingOnHighway: "autoput",
-  // Izlazak sa kolovoza: najbliža stavka u katalogu je kretanje desnom stranom
-  // kolovoza. Kad instruktorka potvrdi tačan član, mijenja se ovdje.
+  hardShoulder: "autoput-traka",
+  tooSlow: "spora-voznja",
+  tailgating: "rastojanje",
+  brakingOnHighway: "naglo-mijenjanje-brzine",
+  // Otvoren put
   offRoad: "desna-strana",
-  // Preticanje: najbliže stavke u katalogu. Kad instruktorka potvrdi tačne
-  // članove, mijenja se ovdje.
+  // Oznaka na kolovozu, a ne „preticanje preko pune linije": prekršaj se
+  // bilježi i kad se linija pređe bez preticanja.
   crossingSolidLine: "signalizacija",
   unsafeOvertake: "preticanje-opasno",
-  // Ulazak u suprotnu traku bez preglednosti je ista stavka kao opasno
-  // preticanje: oba su preticanje kad se ne zna da je suprotna traka slobodna.
-  overtakeNoVisibility: "preticanje-opasno",
-  overtakeTooLong: "preticanje",
-  cutIn: "preticanje",
+  overtakeNoVisibility: "preticanje",
+  overtakeTooLong: "povratak-u-traku",
+  cutIn: "rastojanje-preticanje",
 };
 
 /** Ključ manevra u id-u putanje. Kružni tok i autoput dodaju svoje oblike. */
@@ -2569,14 +2572,14 @@ function blamePlayer(
  */
 function add(
   world: World,
-  v: Omit<Violation, "penaltyRef" | "severity"> & { severity?: Severity },
+  v: Omit<Violation, "penaltyRef" | "severity"> & { severity?: Severity; penaltyRef?: string },
 ): void {
   const kljuc = `${v.type}:${v.phaseId ?? ""}`;
   if (world.violations.some((x) => `${x.type}:${x.phaseId ?? ""}` === kljuc)) return;
   world.violations.push({
     ...v,
     severity: v.severity ?? "fail",
-    penaltyRef: PENALTY_REF[v.type],
+    penaltyRef: v.penaltyRef ?? PENALTY_REF[v.type],
   });
 }
 
@@ -2641,6 +2644,11 @@ function detectViolations(
       type: "pedestrian",
       t: world.t,
       details: "Ušao na pješački prelaz dok je pješak na kolovozu.",
+      // Uz semafor ili policajca kazna je veća (čl. 320) nego bez njih (čl. 322).
+      penaltyRef:
+        ctx.officerAllow || control === "green" || control === "yellow" || control === "red"
+          ? "pjesacki-prelaz-semafor"
+          : "pjesacki-prelaz",
     });
     world.outcome = "failed";
     return;
@@ -2820,6 +2828,8 @@ function laneStep(world: World, ctx: Ctx, v: Vehicle, input: Input): void {
         praznina.behind < MERGE_GAP_TIME
           ? "Uključenje ispred vozila koje je bilo preblizu."
           : "Uključenje preblizu vozilu ispred.",
+      // Sa ulazne trake je to uključivanje na autoput, inače promjena trake.
+      penaltyRef: iz < 0 ? "autoput-ukljucivanje" : "manevar",
       otherVehicleId: praznina.blame ?? undefined,
     });
   }
