@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -35,11 +35,13 @@ jobs:
       matrix:
         dio: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run gen:kazne
-      - run: npx vitest run --shard=${{ matrix.dio }}/3
+      # GitHubove mašine su sporije od lokalne, pa teži testovi igre traju i
+      # preko 5 s; granica se diže samo ovdje.
+      - run: npx vitest run --shard=${{ matrix.dio }}/3 --testTimeout=30000
