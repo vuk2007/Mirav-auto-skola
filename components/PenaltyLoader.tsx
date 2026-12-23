@@ -3,7 +3,7 @@
 /**
  * Dinamički ulaz u prikaz kazni.
  *
- * Sve što dodiruje `lib/penalties.ts` živi u `PenaltyNote.tsx`, a ovdje se
+ * Sve što dodiruje biblioteku kazni živi u `PenaltyNote.tsx`, a ovdje se
  * uvozi **dinamički**. Razlog je mjerljiv: sa statičkim uvozom podaci o kaznama
  * završe u zajedničkom bundle-u i putuju svakom korisniku i kad je prikaz
  * isključen — provjereno `grep`-om kroz `.next/static`, gdje se nalazio i tekst

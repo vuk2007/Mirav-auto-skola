@@ -8,7 +8,7 @@ korisnik klikne „Počni".
 
 - **Vježba** — filter po kategorijama, trenutni prikaz tačnog odgovora, neograničeno.
 - **Simulacija ispita** — **tačno 40 pitanja** koja zajedno nose **tačno 80 bodova**, u
-  odnosu oblasti 20 : 10 : 10, tajmer 45 min sa automatskim krajem, prolaz na **68 od 80
+  odnosu oblasti 20 : 10 : 10, tajmer 60 min sa automatskim krajem, prolaz na **68 od 80
   bodova**, navigacija po pitanjima (mreža brojeva).
 - **Uputstvo prije ispita** — simulacija ne kreće dok kandidat ne pročita uslove izlaska na
   ispit i ne potvrdi to. Vidi „Uputstvo prije ispita".
@@ -87,15 +87,11 @@ redoslijed u `EXAM_STRUCTURE`; unutar segmenta je nasumičan.
 U navigaciji su segmenti razdvojeni tankom linijom, a podpitanje nosi slovo uz broj svog
 glavnog pitanja (`31` i `31a`) i isprekidan okvir.
 
-Provjereno na **4000 izvlačenja**: 41 pitanje u **4000/4000** slučajeva, 0,02 ms po ispitu.
+Provjereno na **4000 izvlačenja**: 40 pitanja u **4000/4000** slučajeva, 0,02 ms po ispitu.
 
-> **Bodovi više nijesu fiksni.** Prag je procenat (`EXAM_PASS_PERCENT = 85`), a ne broj
-> bodova, jer bodovi dolaze iz baze i zbir zavisi od izvučenih pitanja. Mjereno na 4000
-> izvlačenja: **89–118 bodova, medijana 103**, prag dakle 76–101 bod. Zvanični test nosi 80
-> bodova. Naša baza daje ~103 za istih ~41 pitanje — to je **treći nezavisan pokazatelj da se
-> `points` u našem katalogu razlikuju od zvaničnih** (prosjek u bazi je 2,66 boda po pitanju,
-> a zvaničnih 80/41 daje 1,95). **Ako MIRAV dostavi zvanične bodove po pitanju, rješava se
-> samo od sebe** — treba ispraviti `points` u `questions.json`, ništa drugo.
+> **Bodovi idu po mjestu na ispitu, ne po pitanju.** Svako mjesto u `EXAM_STRUCTURE` nosi
+> svoje bodove (`points` / `pairPoints`), pa svaki ispit nosi tačno 80 bodova, a prag je
+> 68 (`EXAM_PASS_POINTS`). Bodovi iz baze važe samo u vježbi.
 
 > **Dvije posljedice sastava koje treba znati:**
 >
@@ -106,10 +102,6 @@ Provjereno na **4000 izvlačenja**: 41 pitanje u **4000/4000** slučajeva, 0,02 
 >    polovini ispita. Nije blokada, ali nema ni raznovrsnosti — MIRAV bi trebalo da provjeri
 >    da li katalog ima još takvih pitanja koja parser nije prepoznao.
 
-> **Važno:** sastav, 45 minuta i prag od 85% označeni su sa `TODO(MIRAV)` u `lib/config.ts`.
-> **Prije objave MIRAV treba da ih potvrdi po važećem Pravilniku o osposobljavanju kandidata
-> za vozače (MUP CG)**, ili empirijski — pokretanjem jedne zvanične simulacije na eUpravi.
->
 > Oblast „Posljedice nepoštovanja propisa" ne dolazi na ispit i nema je u bazi.
 
 ### `kind` i `subOf` — kako se upisuju
@@ -162,7 +154,6 @@ nema vremensko ograničenje.
 | Putanja                  | Sadržaj                                  |
 | ------------------------ | ---------------------------------------- |
 | `public/questions.json`  | 421 pitanje (`area`: I/II/III, `kind`, `subOf`; prevodi EN / RU / AL) |
-| `references/`            | spoljni izvori za provjeru (spisak kazni sa linkovima na Sl. list) |
 | `translations/`          | izvor prevoda po opsezima pitanja — iz njega se sastavlja `questions.json` |
 | `public/web_images/`     | 281 slika — 208 JPG (fotografije situacija) + 73 PNG (znakovi) |
 | `_backup_web_images/`    | originali slika koje su ručno prekropovane, prije izmjene |
@@ -415,10 +406,10 @@ components/
 lib/
   types.ts            tipovi pitanja i odgovora
   config.ts           parametri ispita  ← ovdje se mijenja EXAM_*
-  i18n.ts             UI stringovi me/en/sq/ru
+  i18n.ts             UI stringovi me/en/sq/ru/tr
   examBriefing.ts     uputstvo prije ispita  ← ovdje se provjeravaju tvrdnje o ispitu
-  penalties.ts        katalog kazni po ZoBS-u  ← ovdje se provjeravaju iznosi
-  penaltyMap.ts       generisano — veza pitanje → prekršaj
+  kazne.ts            model biblioteke kazni (podaci su u data/kazne.json)
+  adminSesija.ts      potpisan kolačić editora kazni (samo server)
   storage.ts          localStorage (jezik, najbolji rezultat, nastavak vježbe)
   categories.ts       izvođenje kategorija
   questions.ts        učitavanje, miješanje, provjera odgovora, bodovanje
@@ -442,7 +433,7 @@ cross-site tracking", privatni prozor), kviz radi normalno, samo bez pamćenja.
 
 Preostalo vrijeme se računa iz **apsolutnog roka**, a ne oduzimanjem po otkucaju intervala:
 browseri prigušuju `setInterval` u pozadinskim tabovima (i do jednom u minutu), pa bi
-brojanje otkucaja dalo kandidatu znatno više od 45 minuta.
+brojanje otkucaja dalo kandidatu znatno više od 60 minuta.
 
 ### Simulator raskrsnica
 
@@ -648,14 +639,11 @@ Editor je na `/admin/kazne`, iza `NEXT_PUBLIC_ADMIN_ENABLED` i lozinke
 programer: **[`docs/kazne-azuriranje.md`](docs/kazne-azuriranje.md)**.
 
 ```bash
-node scripts/migriraj-kazne.mjs   # jednokratno: stari katalog -> nova shema
 npm run gen:kazne                 # data/javno/ (radi se i sam pri buildu)
 ```
 
-Migracija je iznose ostavila **prazne**, a stare vrijednosti prebacila u
-`napomena` kao „ranija vrijednost (neprovjereno)". Da su prepisane u polja za
-iznos, kroz sto unosa bi se samo kliktalo „potvrdi" na brojeve koje niko nije
-provjerio — a to je problem koji se rješava.
+Kolačić prijave je potpisan lozinkom i važi osam sati; promjena `ADMIN_PASSWORD`
+poništava sve prijave. Pogrešnih lozinki može biti deset u petnaest minuta po adresi.
 
 > **Stanje (19. 12. 2026):** 116 kazni, sve potvrđene prema tekstu zakona; svih
 > 421 pitanja pregledano — 261 sa kaznom, 160 bez kazne. Prikaz je
@@ -680,14 +668,16 @@ Cjelovitost podataka i veza čuvaju `lib/kazne.test.ts` i `lib/game/ui/kazne.tes
 
 Dvije odvojene stvari:
 
-- **Interfejs** — `lib/i18n.ts`, četiri kompletna rječnika (`me`, `en`, `sq`, `ru`).
+- **Interfejs** — `lib/i18n.ts`, pet kompletnih rječnika (`me`, `en`, `sq`, `ru`, `tr`).
 - **Sadržaj pitanja** — polja `text_en` / `options_en`, `text_ru` / `options_ru`,
-  `text_sq` / `options_sq` u `questions.json`. **Sva 421 pitanja su prevedena na sva tri
-  jezika**, pa se test može u potpunosti uraditi na jeziku izabranom u gornjem desnom uglu.
+  `text_sq` / `options_sq` i `text_tr` / `options_tr` u `questions.json`. **Sva 421 pitanja
+  su prevedena na sva četiri jezika**, pa se test može u potpunosti uraditi na jeziku izabranom u gornjem desnom uglu.
 
 Prevodi su **plaćeni jednom** i čuvaju se u repozitorijumu — ne generišu se pri svakom
 pokretanju. Izvor istine je direktorijum [`translations/`](translations/); `questions.json`
 se iz njega ponovo sastavlja komandom `npm run translate:apply`, bez ijednog poziva API-ja.
+Turski (`tr`) nema izvor u `translations/` i postoji samo u `questions.json`;
+`translate:apply` ga ne dira.
 
 Ako pitanje ipak nema prevod (npr. doda se novo), prikazuje se crnogorski original uz
 napomenu `translationMissing` — fallback nikad nije tih.
@@ -806,20 +796,16 @@ kandidatu**, ostalo je uglađivanje.
       Odgovori i bodovi nijesu mijenjani.
 - [ ] **Proći `/audit`** i izvesti `audit-report.json` — 281 sliku treba pogledati. Tek
       poslije toga ima smisla dirati logiku isijecanja u parseru.
-- [ ] **Dostaviti zvanične bodove po pitanju.** Naša baza daje ispit od ~103 boda umjesto
-      zvaničnih 80 za isti broj pitanja; ispravka `points` u `questions.json` to rješava.
 - [ ] **Provjeriti ima li u katalogu još pitanja o kosniku/graničniku** — u bazi su samo 2,
       pa se svako pojavljuje na oko polovini ispita.
-- [ ] Potvrditi sastav ispita (41 / 45 min / prag 85%) po važećem Pravilniku MUP-a, pa
-      upisati u `lib/config.ts`.
-- [ ] Odlučiti da li dodati 22 prekršaja koje referentni spisak ima a mi nemamo (droga,
-      neregistrovano vozilo, zatamnjena stakla, režim za vozače 18–21, laka elektrovozila).
+- [ ] **Napisati objašnjenja pitanja.** Prikaz postoji, ali polje `explanation` je prazno kod
+      svih 421 pitanja.
 
 **Pravno i jezički**
 
 - [ ] Potvrditi sa MIRAV-om da smiju objaviti bazu pitanja (katalog je zvanični akt MUP-a;
       modal „Literatura" ga referiše, ali to nije isto što i dozvola za objavu).
-- [ ] Dati prevode EN/RU/AL izvornom govorniku na provjeru saobraćajnih termina. Prevodi su
+- [ ] Dati prevode EN/RU/AL/TR izvornom govorniku na provjeru saobraćajnih termina. Prevodi su
       kompletni (1263 unosa) ali **mašinski**.
 
 **Kozmetika**

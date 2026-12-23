@@ -1,0 +1,45 @@
+# Provjera na svaki push i pull request: tipovi, lint i svi testovi.
+# Vercel objavljuje nezavisno od ovoga; crvena oznaka ovdje znači da objavu
+# treba provjeriti i, ako treba, vratiti prethodni deploy.
+name: Provjera
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: provjera-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tipovi-i-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gen:kazne
+      - run: npm run typecheck
+      - run: npm run lint
+
+  testovi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dio: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gen:kazne
+      - run: npx vitest run --shard=${{ matrix.dio }}/3

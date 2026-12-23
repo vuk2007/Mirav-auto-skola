@@ -23,7 +23,7 @@ const ULAZ_VEZA = path.join("data", "pitanje-kazna.json");
 const IZLAZ = path.join("data", "javno");
 
 if (!fs.existsSync(ULAZ_KAZNE) || !fs.existsSync(ULAZ_VEZA)) {
-  console.error(`Nema ${ULAZ_KAZNE} ili ${ULAZ_VEZA} — pokreni prvo scripts/migriraj-kazne.mjs.`);
+  console.error(`Nema ${ULAZ_KAZNE} ili ${ULAZ_VEZA} .`);
   process.exit(1);
 }
 
@@ -33,6 +33,7 @@ const veza = JSON.parse(fs.readFileSync(ULAZ_VEZA, "utf8"));
 // `napomena` i `potvrdio` su interni — ne prikazuju se nigdje, pa i ne putuju.
 const potvrdjene = biblioteka.kazne
   .filter((k) => k.status === "potvrdjeno")
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- polja se namjerno odbacuju
   .map(({ napomena: _n, potvrdio: _p, ...javno }) => javno);
 const idPotvrdjenih = new Set(potvrdjene.map((k) => k.id));
 

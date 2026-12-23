@@ -503,7 +503,7 @@ export interface Dict {
   briefingStart: string;
   briefingDisclaimer: string;
 
-  // Kazne (vidi lib/penalties.ts)
+  // Kazne (vidi lib/kazne.ts i data/kazne.json)
   penaltyTitle: string;
   penaltyTotal: string;
   penaltyNote: string;
