@@ -149,9 +149,16 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
   const ensureQuestions = useCallback(async (): Promise<Question[]> => {
     if (allQuestions) return allQuestions;
     pendingLoad.current ??= loadQuestions();
-    const qs = await pendingLoad.current;
-    setAllQuestions(qs);
-    return qs;
+    try {
+      const qs = await pendingLoad.current;
+      setAllQuestions(qs);
+      return qs;
+    } catch (err) {
+      // Neuspjeh se ne pamti: inače bi svaki sljedeći pokušaj odmah vratio istu
+      // grešku, i kad se mreža vrati, sve do osvježavanja stranice.
+      pendingLoad.current = null;
+      throw err;
+    }
   }, [allQuestions]);
 
   const resetSession = useCallback(() => {

@@ -26,6 +26,9 @@ const AppContext = createContext<AppContextValue | null>(null);
  * ostalo na crnogorskom i ne bi moglo da vrati kviz na landing, jer je
  * stranica server komponenta.
  */
+/** Oznaka jezika za `<html lang>`; crnogorski nema svoj kod u svim čitačima ekrana. */
+const htmlLang = (l: Lang): string => (l === "me" ? "sr-ME" : l);
+
 export default function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
   const [homeNonce, setHomeNonce] = useState(0);
@@ -34,14 +37,17 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   // Zapamćeni jezik se čita tek na klijentu — server ne zna za localStorage.
   useEffect(() => {
     const stored = loadLang();
-    if (stored) setLangState(stored);
+    if (stored) {
+      setLangState(stored);
+      document.documentElement.lang = htmlLang(stored);
+    }
   }, []);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
     saveLang(next);
     // Pomaže čitačima ekrana i provjeri pravopisa da znaju jezik sadržaja.
-    document.documentElement.lang = next === "me" ? "sr-ME" : next;
+    document.documentElement.lang = htmlLang(next);
   }, []);
 
   const goHome = useCallback(() => setHomeNonce((n) => n + 1), []);
