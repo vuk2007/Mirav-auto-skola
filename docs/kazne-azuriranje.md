@@ -16,6 +16,7 @@ Zakon se mijenja. Kad se promijeni, ovo je postupak — ne treba zvati programer
 2. Uđete na `mirav.me/admin/kazne` sa lozinkom.
 3. Prođete kroz pitanja i za svako kažete koja kazna mu pripada.
 4. Kliknete **Pošalji izmjene**.
+   *(Za izmjenu postojeće kazne ovo ne treba — vidi korak 6.)*
 5. Kad je gotovo — isključite editor, uključite prikaz kazni.
 
 Rad se čuva sam, u browseru, poslije svake radnje. Možete zatvoriti prozor i
@@ -52,8 +53,10 @@ poslije izmjene nije urađen Redeploy.
 Prijava traje osam sati. Poslije toga se ponovo traži lozinka.
 
 **Pristup bez lozinke:** kad ste prijavljeni, kliknite **„Kopiraj link"** i
-pošaljite ga osobi koja treba da mijenja kazne. Ko ima link, ulazi bez lozinke, a
-kad prijava istekne, otvori ga ponovo. Ako link dođe do pogrešne osobe,
+pošaljite ga osobi koja treba da mijenja kazne. Link otvara stranicu **Kazne** na
+kojoj uz svaku kaznu stoji dugme **„Izmijeni"**. Kad klikne **„Sačuvaj"**, izmjena
+je **odmah na sajtu** — zato link šaljite samo onome kome vjerujete. Kad prijava
+istekne, otvori link ponovo. Ako link dođe do pogrešne osobe,
 promijenite `ADMIN_PASSWORD` i uradite Redeploy — svi stari linkovi prestaju da važe.
 
 **Prvi put:** otvorite karticu **Kazne** i gore upišite svoje ime. Ono se
@@ -183,11 +186,12 @@ ni na ekranu, ni u podacima koje njegov browser preuzme.
 
 Isti postupak, samo kraći:
 
-1. Uključite editor (korak 1) i uđite (korak 2).
-2. Kartica **Kazne** → nađite kaznu → kliknite je → ispravite iznos → **Potvrdi**.
-   Time se mijenjaju **sva pitanja** koja je koriste.
-3. **Pošalji izmjene**.
-4. Isključite editor.
+1. Otvorite link za izmjenu (korak 2). Otvara se stranica **Kazne**.
+2. Nađite kaznu → **Izmijeni** → ispravite iznos → **Sačuvaj**.
+
+Izmjena je odmah na sajtu i ostaje: na spisku, uz **sva pitanja** koja koriste tu
+kaznu i u igri. Ako pogriješite, otvorite istu kaznu i kliknite **„Vrati početno
+stanje"**. Novu kaznu i dalje dodajete u editoru (korak 3).
 
 Pitanja ne treba ponovo prolaziti — veza pitanje → kazna ostaje.
 

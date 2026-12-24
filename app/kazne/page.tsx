@@ -7,12 +7,16 @@ import SpisakKazni from "@/components/SpisakKazni";
 import biblioteka from "@/data/javno/kazne.json";
 import { PENALTIES_ENABLED } from "@/lib/config";
 import type { BibliotekaKazni } from "@/lib/kazne";
+import { izmjeneZaSajt } from "@/lib/kazneSkladiste";
 
 export const metadata: Metadata = {
   title: "Kazne — Auto škola MIRAV",
   description:
     "Novčane kazne po Zakonu o bezbjednosti saobraćaja, uz član i izvor. Informativno.",
 };
+
+/** Čita izmjene koje važe odmah, iz keša (vidi `izmjeneZaSajt`). */
+export const dynamic = "force-dynamic";
 
 /**
  * Spisak kazni.
@@ -25,7 +29,7 @@ export const metadata: Metadata = {
  * bez njih nema šta da prikaže, pa dinamičko učitavanje ne bi ništa uštedjelo.
  * Do stranice se ionako dolazi samo preko linka koji izostaje kad je isključena.
  */
-export default function KaznePage() {
+export default async function KaznePage() {
   const imaPotvrdjenih = (biblioteka as BibliotekaKazni).kazne.length > 0;
   if (!PENALTIES_ENABLED || !imaPotvrdjenih) notFound();
 
@@ -33,7 +37,7 @@ export default function KaznePage() {
     <AppProvider>
       <BrandHeader />
       <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-        <SpisakKazni />
+        <SpisakKazni izmjene={await izmjeneZaSajt()} />
       </main>
       <SiteFooter />
     </AppProvider>

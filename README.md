@@ -643,10 +643,20 @@ npm run gen:kazne                 # data/javno/ (radi se i sam pri buildu)
 ```
 
 **Tajni link.** Prijavljen korisnik dugmetom „Kopiraj link" dobija adresu
-`/admin/kazne/ulaz?kljuc=…`, koja otvara editor bez lozinke. Ključ se izvodi iz
+`/admin/kazne/ulaz?kljuc=…`, koja bez lozinke otvara stranicu `/kazne` sa dugmetom
+„Izmijeni" uz svaku kaznu (`components/admin/UrediKazne.tsx`). Ključ se izvodi iz
 `ADMIN_PASSWORD`, pa promjena lozinke poništava sve podijeljene linkove.
 
-**Slanje.** „Pošalji izmjene" pravi Issue u repou iz `GITHUB_PRIJAVE_REPO`
+**Izmjena na stranici `/kazne` važi odmah i ostaje.** `app/api/admin/kazne/route.ts`
+čuva sloj izmjena preko `data/kazne.json` (samo promijenjena polja) u Issue-u
+„[kazne] Stanje na sajtu" u repou iz `GITHUB_PRIJAVE_REPO`; svaka izmjena ostavlja
+i komentar „prije → poslije". Sloj čitaju `/kazne` i `/api/kazne`, a odatle pitanja
+i igra. Ako GitHub ne odgovori, služi se posljednja ispravna verzija.
+
+> **Prije izmjene `data/kazne.json`** pogledajte taj Issue: sloj ima prednost nad
+> fajlom. Kad se izmjene unesu u fajl, vratite te kazne na početno stanje.
+
+**Slanje iz editora** (`/admin/kazne`, nove kazne i pitanja). „Pošalji izmjene" pravi Issue u repou iz `GITHUB_PRIJAVE_REPO`
 (`app/api/admin/izmjene/route.ts`), sa spiskom „prije → poslije" i podacima za
 unos. Izmjena ne ide na sajt dok se ne pregleda i ne unese u `data/`.
 

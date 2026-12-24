@@ -269,7 +269,7 @@ export default function KazneEditor({ putanjaLinka }: { putanjaLinka: string }) 
     const link = window.location.origin + putanjaLinka;
     try {
       await navigator.clipboard.writeText(link);
-      setObavjestenje({ ok: true, tekst: "Link je kopiran. Ko ga ima, ulazi u editor bez lozinke." });
+      setObavjestenje({ ok: true, tekst: "Link je kopiran. Ko ga ima, mijenja kazne na sajtu, bez lozinke." });
     } catch {
       window.prompt("Kopirajte link:", link);
     }
@@ -374,6 +374,14 @@ export default function KazneEditor({ putanjaLinka }: { putanjaLinka: string }) 
           <input ref={fajlUnos} type="file" accept=".json" multiple hidden
             onChange={(e) => void ucitaj(e.target.files)} />
         </div>
+
+        <p className="mt-2 text-sm text-muted">
+          Postojeću kaznu mijenjajte na{" "}
+          <a href="/kazne?uredi=1" className="font-semibold underline underline-offset-4">
+            stranici Kazne
+          </a>
+          : tamo izmjena odmah ide na sajt, ali se ovdje ne vidi. Ovaj editor je za nove kazne i za pitanja.
+        </p>
 
         {obavjestenje && (
           <p role="status" className={`mt-2 text-sm font-semibold ${obavjestenje.ok ? "text-green" : "text-red"}`}>

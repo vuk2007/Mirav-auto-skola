@@ -18,11 +18,12 @@
 "use client";
 
 import { ChevronDown, Scale } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import biblioteka from "@/data/javno/kazne.json";
 import vezaPodaci from "@/data/javno/pitanje-kazna.json";
 import type { Dict, Lang } from "@/lib/i18n";
 import { sankcijeKazne, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
+import { primijeniIzmjene, procitajSloj } from "@/lib/kazneUzivo";
 
 // `data/javno/` sadrži SAMO potvrđene kazne — pravi ga
 // `scripts/gen-kazne-javne.mjs` prije svakog builda. Uvoz punog `data/kazne.json`
@@ -30,7 +31,32 @@ import { sankcijeKazne, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
 const BIBLIOTEKA = biblioteka as BibliotekaKazni;
 const VEZA = vezaPodaci as Record<string, string>;
 
-const POTVRDJENE = new Map(BIBLIOTEKA.kazne.map((k) => [k.id, k]));
+let POTVRDJENE = new Map(BIBLIOTEKA.kazne.map((k) => [k.id, k]));
+
+// Izmjene sa stranice `/kazne` važe odmah, a ovaj komad koda je iz builda. Zato se
+// jednom po učitavanju traže sa servera; bez mreže ostaju iznosi iz builda.
+const slusaoci = new Set<() => void>();
+let trazeno = false;
+
+function pretplata(f: () => void): () => void {
+  slusaoci.add(f);
+  if (!trazeno) {
+    trazeno = true;
+    fetch("/api/kazne")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((o) => {
+        POTVRDJENE = new Map(primijeniIzmjene(BIBLIOTEKA.kazne, procitajSloj(o)).map((k) => [k.id, k]));
+        slusaoci.forEach((s) => s());
+      })
+      .catch(() => {
+        trazeno = false;
+      });
+  }
+  return () => slusaoci.delete(f);
+}
+
+/** Ponovo iscrtava kaznu kad stignu izmjene. */
+const useIzmjene = () => useSyncExternalStore(pretplata, () => POTVRDJENE, () => POTVRDJENE);
 
 /**
  * Kazna za pitanje, ili `null`.
@@ -131,6 +157,7 @@ export function PenaltyForQuestion({
   lang: Lang;
   compact?: boolean;
 }) {
+  useIzmjene();
   const kazna = kaznaZaPitanje(questionId);
   if (!kazna) return null;
   return <KaznaKartica kazna={kazna} t={t} lang={lang} compact={compact} />;
@@ -154,6 +181,7 @@ export function PenaltyForRef({
   lang: Lang;
   compact?: boolean;
 }) {
+  useIzmjene();
   const kazna = penaltyRef ? kaznaPoId(penaltyRef) : null;
   if (!kazna) return null;
   return <KaznaKartica kazna={kazna} t={t} lang={lang} compact={compact} />;
@@ -164,6 +192,7 @@ export function PenaltyForRef({
  * nekoliko sekundi, pa se u njoj ništa ne otvara: iznos, bodovi i zabrana.
  */
 export function PenaltyLine({ penaltyRef, t }: { penaltyRef: string | null; t: Dict }) {
+  useIzmjene();
   const kazna = penaltyRef ? kaznaPoId(penaltyRef) : null;
   if (!kazna) return null;
   const [glavna, ...ostale] = sankcijeKazne(kazna);

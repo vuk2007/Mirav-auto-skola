@@ -1,5 +1,6 @@
 /**
- * Ulaz u editor kazni preko tajnog linka: `/admin/kazne/ulaz?kljuc=…`.
+ * Ulaz za izmjenu kazni preko tajnog linka: `/admin/kazne/ulaz?kljuc=…`. Vodi na
+ * stranicu `/kazne` sa uključenim uređivanjem.
  *
  * Ko ima link, ulazi bez lozinke. Ključ se izvodi iz `ADMIN_PASSWORD` (vidi
  * `lib/adminSesija.ts`), pa promjena lozinke poništava i sve podijeljene
@@ -7,6 +8,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { PENALTIES_ENABLED } from "@/lib/config";
 import { TRAJANJE_SESIJE_S, kljucLinkaTacan, napraviSesiju } from "@/lib/adminSesija";
 import { KOLACIC_ADMIN } from "@/lib/kazne";
 import { napraviOgranicenje } from "@/lib/prijava";
@@ -33,6 +35,8 @@ export async function GET(request: Request) {
     if (promasaji(ip, sad)) return new NextResponse("Previše pokušaja. Pokušajte ponovo za 15 minuta.", { status: 429 });
     return odgovor;
   }
+  // Kad je prikaz kazni isključen, `/kazne` ne postoji — ostaje editor.
+  if (PENALTIES_ENABLED) odgovor.headers.set("Location", "/kazne?uredi=1");
   odgovor.cookies.set(KOLACIC_ADMIN, napraviSesiju(lozinka, sad, TRAJANJE_SESIJE_S), {
     httpOnly: true,
     sameSite: "lax",

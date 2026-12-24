@@ -4,6 +4,8 @@ import { Scale, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import biblioteka from "@/data/javno/kazne.json";
 import { sankcijeKazne, type BibliotekaKazni, type Kazna } from "@/lib/kazne";
+import { primijeniIzmjene, type SlojIzmjena } from "@/lib/kazneUzivo";
+import { DugmeIzmijeni, FormaNaMjestu, TrakaUredjivanja, useUredjivanje } from "./admin/UrediKazne";
 import { useApp } from "./AppProvider";
 import GlassPanel from "./ui/GlassPanel";
 import SectionLabel from "./ui/SectionLabel";
@@ -16,16 +18,30 @@ const OZNAKA = "font-display text-[0.6875rem] font-semibold tracking-[var(--trac
  * Spisak kazni — pravi se sam iz biblioteke.
  *
  * Prikazuju se **samo potvrđene** kazne. Nema ručno pisanog spiska koji bi
- * odlutao od onoga što se prikazuje uz pitanja: oba čitaju isti fajl, pa
+ * odlutao od onoga što se prikazuje uz pitanja: oba čitaju iste podatke, pa
  * izmjena jedne kazne mijenja i spisak i sva pitanja koja je koriste.
+ *
+ * Ko uđe preko tajnog linka mijenja kazne ovdje, na mjestu (`UrediKazne.tsx`).
  */
-export default function SpisakKazni() {
+export default function SpisakKazni({ izmjene }: { izmjene: SlojIzmjena }) {
   const { t } = useApp();
   const [pretraga, setPretraga] = useState("");
 
   // `data/javno/` već sadrži samo potvrđene — dodatno filtriranje ovdje bi
   // bilo lažna sigurnost, jer bi sugerisalo da fajl može sadržati i druge.
-  const potvrdjene = BIBLIOTEKA.kazne;
+  const u = useUredjivanje();
+  const [otvorena, setOtvorena] = useState<string | null>(null);
+  // Forma je viša od kazne: bez ovoga bi izmijenjena kazna otišla sa ekrana.
+  const zatvori = (id: string) => {
+    setOtvorena(null);
+    requestAnimationFrame(() => {
+      const red = document.getElementById(`kazna-${id}`);
+      red?.scrollIntoView({ block: "center" });
+      red?.querySelector("button")?.focus({ preventScroll: true });
+    });
+  };
+  const sloj = u.sloj ?? izmjene;
+  const potvrdjene = useMemo(() => primijeniIzmjene(BIBLIOTEKA.kazne, sloj), [sloj]);
 
   const poKategoriji = useMemo(() => {
     const q = pretraga.trim().toLowerCase();
@@ -88,9 +104,25 @@ export default function SpisakKazni() {
           <SectionLabel as="h2">{kategorija}</SectionLabel>
           <ul className="mt-2 divide-y divide-glass-line">
             {kazne.map((k) => {
+              if (u.stanje === "da" && otvorena === k.id) {
+                return (
+                  <li key={k.id} className="py-4 last:pb-0">
+                    <FormaNaMjestu
+                      pocetna={k}
+                      izmijenjena={k.id in sloj}
+                      onSacuvaj={async (nova) => {
+                        const greska = await u.sacuvaj(k.id, nova);
+                        if (greska === null) zatvori(k.id);
+                        return greska;
+                      }}
+                      onOdustani={() => zatvori(k.id)}
+                    />
+                  </li>
+                );
+              }
               const sankcije = sankcijeKazne(k);
               return (
-                <li key={k.id} className="flex gap-4 py-4 last:pb-0">
+                <li key={k.id} id={`kazna-${k.id}`} className="flex gap-4 py-4 last:pb-0">
                   <Scale aria-hidden="true" strokeWidth={1.5} className="mt-0.5 h-5 w-5 flex-none text-accent-2" />
                   <div className="min-w-0">
                     <p className="font-semibold">{k.naslov}</p>
@@ -104,6 +136,7 @@ export default function SpisakKazni() {
                       {k.clan}
                       {k.izvor && ` · ${k.izvor}`}
                     </p>
+                    {u.stanje === "da" && <DugmeIzmijeni naslov={k.naslov} onClick={() => setOtvorena(k.id)} />}
                   </div>
                 </li>
               );
@@ -127,6 +160,9 @@ export default function SpisakKazni() {
           </p>
         )}
       </footer>
+
+      {/* Dok je forma otvorena, traka bi na telefonu prekrila „Sačuvaj“. */}
+      {otvorena === null && <TrakaUredjivanja u={u} />}
     </div>
   );
 }
