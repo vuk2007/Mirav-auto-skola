@@ -188,7 +188,7 @@ regiona na strani**, a ne kao figura koja pripada tačno tom pitanju. Otud tri v
 3. **odsijecanje** — dopunska tabla ispod glavnog znaka nije obuhvaćena, iako pitanje glasi
    „znaci" (množina).
 
-Ručno je popravljeno **5 potvrđenih slučajeva**; originali su u `_backup_web_images/`, imena
+Ručno je popravljeno **5 potvrđenih slučajeva**, a kasnije i slike 284, 329 i 330; originali su u `_backup_web_images/`, imena
 fajlova nepromijenjena (reference u bazi ostaju iste):
 
 | Pitanje | Fajl            | Bilo         | Sada       | Šta je uklonjeno                      |
@@ -788,9 +788,8 @@ kandidatu**, ostalo je uglađivanje.
 
 **Baza pitanja i slike**
 
-- [ ] **Popraviti sliku pitanja 284** (`p033_q29.jpg`) — dopunska tabla je izvan granica
-      fajla, pa se ne može popraviti isijecanjem. Treba ponovo isjeći iz izvornog PDF
-      kataloga sa višim boxom. Izvorni PDF nije u repo-u.
+- [x] **Slike pitanja 284, 329 i 330** ponovo isječene iz PDF-a sa ključem (strane 33 i 38):
+      kod 284 je nedostajala dopunska tabla, a 329 i 330 su nosile trag susjedne slike.
 - [x] **Tekst pitanja usklađen sa ključem odgovora** (40, 107, 114, 118, 130, 136, 174, 178,
       272, 282). Kod 282 b) ključ kaže „koje su date na znaku", pa su ispravljeni i prevodi.
       Odgovori i bodovi nijesu mijenjani.
