@@ -1852,6 +1852,8 @@ export const GRAD_LAMPA_SVJETLO = 9;
 /** Dužina snopa farova [m] i ugao (pola otvora) [°]. */
 export const GRAD_FAROVI_DUZINA = 26;
 export const GRAD_FAROVI_UGAO = 22;
+/** Snop farova drugih vozila je kraći, da se ulica ne pretrpa svjetlom [m]. */
+export const GRAD_FAROVI_DRUGIH = 14;
 /** Broj kapi kiše na ekranu i njihova brzina [px/s]. */
 export const GRAD_KISA_KAPI = 140;
 export const GRAD_KISA_BRZINA = 900;
@@ -1940,6 +1942,12 @@ export const GRAD_ZNAK_ISTI_STUB = 1.5;
 export const GRAD_TOLERANCIJA_BRZINE: Readonly<Record<Level, number>> = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 3 };
 /** Ograničenje u naselju kad ga OSM i zona nemaju [km/h] (ZOBS; `cityZones` → `podrazumijevano`). */
 export const GRAD_BRZINA_PODRAZUMIJEVANA = 50;
+/**
+ * Početak slobodne vožnje [m, svijet paketa]: Bulevar Svetog Petra Cetinjskog
+ * kod Trga nezavisnosti, ograničenje 50. Najbliža ulica samom trgu ima 10, pa bi
+ * igrač dobio prekršaj čim krene.
+ */
+export const GRAD_START = { x: -149, y: 224 } as const;
 /** Nivo slobodne vožnje po gradu dok ga igrač ne promijeni. */
 export const GRAD_NIVO: Level = 3;
 /** Koliko dugo mora trajati prekoračenje da bi se prijavilo [s] — ne trzaj pedale. */
@@ -1949,6 +1957,8 @@ export const GRAD_SUPROTNO_TRAJE = 1;
 export const GRAD_SUPROTNO_BRZINA = 1;
 /** Lijeva strana dvosmjerne ulice: koliko dugo je dozvoljeno (odluka korisnika) [s]. */
 export const GRAD_LIJEVO_TRAJE = 3;
+/** Ista ulica u suprotnom smjeru na najviše ovoliko [m] znači da je put fizički odvojen (kazna je druga). */
+export const GRAD_ODVOJEN_KOLOVOZ = 30;
 /** Zaustavljanje na zebri, u raskrsnici, na stajalištu: koliko dugo je dozvoljeno (odluka korisnika) [s]. */
 export const GRAD_STAJANJE_TRAJE = 2;
 /** Dužina autobuskog stajališta duž ulice [m]; stajalište je na strani na kojoj je OSM tačka. */
@@ -2307,6 +2317,10 @@ export const GRAD_PARK_UDIO = 0.35;
 export const GRAD_PARK_NAJVISE = 24;
 /** Isti sudar sa istim vozilom ne prijavljuje se ponovo ovoliko [s]. */
 export const GRAD_SUDAR_PONOVO = 3;
+/** Auto uz ivičnjak ili drugo vozilo koje ne može naprijed: poslije ovoliko [s] igraču se kaže za rikverc. */
+export const GRAD_ZAGLAVLJEN = 1.2;
+/** Iznad ove brzine [m/s] auto se izvukao, pa uputstvo nestaje. */
+export const GRAD_IZVUKAO_SE = 0.5;
 /**
  * Oduzeto prvenstvo (stavka 7c): drugi vozač koji ima prednost morao je zbog
  * igrača kočiti jače od ovoga [m/s²] — više od udobnog usporenja.

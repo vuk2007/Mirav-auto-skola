@@ -160,6 +160,26 @@ export function PenaltyForRef({
 }
 
 /**
+ * Kazna u jednom redu — za karticu prekršaja u gradu, koja stoji preko mape
+ * nekoliko sekundi, pa se u njoj ništa ne otvara: iznos, bodovi i zabrana.
+ */
+export function PenaltyLine({ penaltyRef, t }: { penaltyRef: string | null; t: Dict }) {
+  const kazna = penaltyRef ? kaznaPoId(penaltyRef) : null;
+  if (!kazna) return null;
+  const [glavna, ...ostale] = sankcijeKazne(kazna);
+  return (
+    <p className="mt-2 flex items-start gap-1.5 border-t border-glass-line pt-2">
+      <Scale aria-hidden="true" strokeWidth={1.75} className="mt-px h-3.5 w-3.5 flex-none text-accent-2" />
+      <span>
+        <span className="sr-only">{t.penaltyTitle}: </span>
+        <span className="tabular font-display text-sm leading-none font-bold">{glavna}</span>
+        {ostale.length > 0 && <span className="text-text-muted"> · {ostale.join(" · ")}</span>}
+      </span>
+    </p>
+  );
+}
+
+/**
  * Link ka spisku kazni. Stoji u ovom modulu, a ne u navigaciji, iz istog
  * razloga kao i sve ostalo ovdje: da se podaci o kaznama ne povlače dok je
  * prikaz isključen. Link izostaje i kad nema nijedne potvrđene kazne — vodio

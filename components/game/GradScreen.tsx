@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { PenaltyLine } from "@/components/PenaltyLoader";
+import { PENALTIES_ENABLED } from "@/lib/config";
 import {
   CAR_LENGTH,
   CAR_WIDTH,
@@ -10,14 +13,17 @@ import {
   GRAD_SAT_PRECICE,
   GRAD_HITNO_RITAM,
   GRAD_HITNO_RITAM_NIZAK,
+  GRAD_IZVUKAO_SE,
   GRAD_ISPIT_NIVO,
   GRAD_MINI_RUTA,
   GRAD_RADNJE_KADAR,
   GRAD_SAT_TRAJE,
   GRAD_NPC_GUSTINA_NIVO,
+  GRAD_START,
   GRAD_SUDAR_PONOVO,
   GRAD_NIVO,
   GRAD_POLA_KADRA,
+  GRAD_ZAGLAVLJEN,
   GRAD_ZUM,
   HUD_HZ,
   KAMERA_NAPRIJED,
@@ -49,7 +55,9 @@ import { korakPjesaka, noviPjesaci, tijelaPjesaka, udaraPjesaka } from "@/lib/ga
 import { svjetloPjesaka } from "@/lib/game/grad/trotoari";
 import type { Manevar } from "@/lib/game/grad/mreza";
 import { polygonsOverlap, rectCorners } from "@/lib/game/sim/geometry";
+import { kaznaPrekrsaja } from "@/lib/game/ui/gradKazne";
 import { naslovPrekrsaja, praviloPrekrsaja } from "@/lib/game/ui/gradPrekrsaji";
+import { createSound } from "@/lib/game/ui/sound";
 import { korakSlobodno, pozaSlobodno, slobodnoNaIvici, type SlobodnoVozilo } from "@/lib/game/grad/slobodno";
 import type { BojeDekora } from "@/lib/game/grad/dekor";
 import type { Palete } from "@/lib/game/grad/zgrade";
@@ -91,6 +99,8 @@ interface Hud {
   kmh: number;
   ulica: string;
   rikverc: boolean;
+  /** Auto ne može dalje (ivičnjak, drugo vozilo) — kaže se kako se izvući. */
+  zaglavljen: boolean;
   /** Sat igre (stavka 8d), npr. „08:15". */
   sat: string;
   fps: number | null;
@@ -129,14 +139,16 @@ function ostatakRute(nav: Navigacija): Point[] {
 const UDAR_HAPTIKA = 30;
 /** Trzaj telefona pri prekršaju [ms]. */
 const PREKRSAJ_HAPTIKA = 80;
-/** Koliko dugo se kartica zadnjeg prekršaja vidi preko mape [ms]. */
-const KARTICA_MS = 6000;
+/** Koliko dugo se poruka navigacije vidi preko mape [ms]. */
+const PORUKA_MS = 6000;
+/** Kartica prekršaja stoji duže: naslov, pravilo i kazna treba da se pročitaju [ms]. */
+const KARTICA_MS = 9000;
 
 /**
- * Slobodna vožnja kroz Podgoricu, u razmjeri 1:1 — faza 6, stavka 3.
+ * Virtuelna vožnja kroz Podgoricu, u razmjeri 1:1 — faza 6.
  *
- * Bez pravila i bez drugih vozila: ovo je da se grad pogleda i provoza, prije
- * nego što dobije izgled (stavka 4) i pravila (stavka 5). Vozi se istim volanom
+ * Grad sa drugim vozilima, pješacima, semaforima i sudijom; može se voziti
+ * slobodno, do cilja, od–do ili ispitna ruta. Vozi se istim volanom
  * i gasom kao Ruta, ali slobodno (stavka 3c): volan okreće točkove i skreće se
  * gdje igrač skrene; kočnica držana u mjestu ubacuje rikverc.
  */
@@ -153,6 +165,7 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
     kmh: 0,
     ulica: "",
     rikverc: false,
+    zaglavljen: false,
     sat: "",
     fps: null,
     vozila: null,
@@ -183,12 +196,30 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
   const [rezultat, setRezultat] = useState<RezultatOdDo | null>(null);
   const zadnjaTezinaRef = useRef<Tezina>("srednje");
   const pauzaRef = useRef(false);
+  // Dok je otvoren meni ili neki izbor preko platna, vožnja stoji: igrač tada
+  // ne vidi put i ne drži volan.
+  const [meniOtvoren, setMeniOtvoren] = useState(false);
+  const izborPauzaRef = useRef(false);
+  // Zvuk: motor, sudar i klik pokazivača. `AudioContext` se otvara tek na prvi ton.
+  const [muted, setMuted] = useState(false);
+  const zvuk = useMemo(() => createSound(), []);
+  useEffect(() => zvuk.setMuted(muted), [zvuk, muted]);
+  useEffect(() => () => zvuk.close(), [zvuk]);
+  // Sa sakrivenim tabom petlja stoji, pa bi motor ostao da bruji na zadnjem tonu.
+  useEffect(() => {
+    const sakriven = () => {
+      if (document.hidden) zvuk.engineOff();
+    };
+    document.addEventListener("visibilitychange", sakriven);
+    return () => document.removeEventListener("visibilitychange", sakriven);
+  }, [zvuk]);
   // Ispitna ruta (stavka 9c): rute iz editora i dužina svake, ispit u toku
   // (petlja ga preuzme pri novom pokušaju — start je na mjestu iz editora) i
   // zapisnik na cilju.
   const [ispitne, setIspitne] = useState<Zadatak[]>([]);
   const [duzineIspita, setDuzineIspita] = useState<Record<string, number | null>>({});
   const [izborIspita, setIzborIspita] = useState(false);
+  izborPauzaRef.current = meniOtvoren || izborCilja || odDoIzbor || izborIspita;
   const [ispit, setIspit] = useState<Zadatak | null>(null);
   const ispitRef = useRef<Zadatak | null>(null);
   const [zapisnik, setZapisnik] = useState<RezultatIspita | null>(null);
@@ -270,7 +301,7 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     if (!poruka) return;
-    const id = window.setTimeout(() => setPoruka(null), KARTICA_MS);
+    const id = window.setTimeout(() => setPoruka(null), PORUKA_MS);
     return () => window.clearTimeout(id);
   }, [poruka]);
 
@@ -371,6 +402,14 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
       if (debug) {
         (window as unknown as { __grad?: object }).__grad = {
           parkirani: () => parkirani(saobracaj).map((p) => ({ x: p.x, y: p.y })),
+          vozila: () => saobracaj.npc.map((n) => ({ x: n.x, y: n.y, ugao: n.ugao, v: n.v })),
+          // Auto na zadato mjesto (QA sudara).
+          postavi: (x: number, y: number, ugao: number) => {
+            st.x = x;
+            st.y = y;
+            st.ugao = ugao;
+            st.v = 0;
+          },
           pjesaci: () => pjesaci.lista.map((x) => ({ x: x.x, y: x.y, stanje: x.stanje })),
           // Autobusi (stavka 8c): gdje su, stoje li na stajalištu, polaze li.
           autobusi: () =>
@@ -464,10 +503,10 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
         return;
       }
 
-      // Start: najbliža ulica Trgu nezavisnosti (ishodište paketa). Za
+      // Start: bulevar kod Trga nezavisnosti (`GRAD_START`). Za
       // provjeru (`?debug=1&gdje=x,y`) start je najbliža ulica zadatoj tački.
       const gdje = debug ? new URLSearchParams(window.location.search).get("gdje")?.split(",").map(Number) : undefined;
-      const tacka = gdje && gdje.length === 2 && gdje.every(Number.isFinite) ? { x: gdje[0]!, y: gdje[1]! } : { x: 0, y: 0 };
+      const tacka = gdje && gdje.length === 2 && gdje.every(Number.isFinite) ? { x: gdje[0]!, y: gdje[1]! } : GRAD_START;
       // Ispit: start na mjestu iz editora, u pravcu sidra.
       const zadatakIspita = ispitRef.current;
       const mjestoIspita = zadatakIspita ? mjestoSidra(svijet, zadatakIspita.start) : null;
@@ -475,6 +514,15 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
       if (!start) throw new Error("mreža nema nijednu voznu ulicu");
       const smjerStarta = mjestoIspita?.korak.smjer ?? 1;
       const st: SlobodnoVozilo = slobodnoNaIvici(povrsina, start.ivica, smjerStarta, smjerStarta === 1 ? start.s : mreza.ivice[start.ivica]!.duzina - start.s);
+      // Jednosmjerna sa više traka: `pocetniBok` je sredina kolovoza, a slobodna
+      // vožnja počinje u desnoj traci, ne na liniji između traka.
+      const ivS = mreza.ivice[start.ivica]!;
+      const trakaS = ivS.trakeNaprijed + ivS.trakeNazad;
+      if (!mjestoIspita && !ivS.kruzni && ivS.smjer === 1 && trakaS > 1) {
+        const pomak = (ivS.sirina * (trakaS - 1)) / (2 * trakaS);
+        st.x -= Math.sin(st.ugao) * pomak;
+        st.y += Math.cos(st.ugao) * pomak;
+      }
       const tijeloIgraca = (): Tijelo => ({
         id: IGRAC,
         x: st.x,
@@ -515,6 +563,9 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
       let simMs = 0;
       let simKoraka = 0;
       let bioUdar = false;
+      /** Koliko dugo auto pokušava, a ne može dalje [s]. */
+      let zaglavljenT = 0;
+      let zadnjiTreptaj: boolean | null = null;
       /** Koraci simulacije od početka — njima teče vrijeme semafora, ne satom. */
       let koraka_ = 0;
       let ulica = start.ivica;
@@ -557,7 +608,8 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
         zadnji = now;
         acc += dt;
         let koraka = 0;
-        if (gotovo || pauzaRef.current) acc = 0;
+        const stoji = gotovo || pauzaRef.current || izborPauzaRef.current;
+        if (stoji) acc = 0;
         const zahtjev = zahtjevCiljaRef.current;
         if (zahtjev) {
           zahtjevCiljaRef.current = null;
@@ -581,6 +633,8 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
         while (acc >= DT && koraka < 8) {
           const t0Koraka = debug ? performance.now() : 0;
           prije = sada;
+          const prijeKoraka = { x: st.x, y: st.y, ugao: st.ugao };
+          let dodir = false;
           korakSlobodno(povrsina, st, inputRef.current, { kisa: uslovRef.current.kisa });
           saobracaj.gustina = gustina();
           // Hitna vozila (stavka 8e): oko jednom u 5 min, na nivou 1–2 rjeđe.
@@ -619,11 +673,22 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
           // Sudar i sa parkiranim autom uz ivičnjak (stavka 7e).
           for (const n of [...saobracaj.npc.map(tijeloNpc), ...parkirani(saobracaj)]) {
             if (n.nivo !== nivoIgraca || Math.hypot(n.x - st.x, n.y - st.y) > (CAR_LENGTH + n.duzina) / 2 + 0.5) continue;
-            if (!polygonsOverlap(ja, rectCorners({ x: n.x, y: n.y }, { x: Math.cos(n.ugao), y: Math.sin(n.ugao) }, n.duzina, n.sirina))) continue;
+            const drugi = rectCorners({ x: n.x, y: n.y }, { x: Math.cos(n.ugao), y: Math.sin(n.ugao) }, n.duzina, n.sirina);
+            if (!polygonsOverlap(ja, drugi)) continue;
             st.v = 0;
+            dodir = true;
+            // Auto ostaje gdje je bio prije dodira: dok se preklapa, svaki korak bi
+            // ga opet zaustavio, pa se ni rikvercom ne bi izvukao.
+            const { x, y, ugao } = prijeKoraka;
+            if (!polygonsOverlap(rectCorners({ x, y }, { x: Math.cos(ugao), y: Math.sin(ugao) }, CAR_LENGTH, CAR_WIDTH), drugi)) {
+              st.x = x;
+              st.y = y;
+              st.ugao = ugao;
+            }
             const t = koraka_ * DT;
             if (t - (sudari.get(n.id) ?? -Infinity) > GRAD_SUDAR_PONOVO) {
               sudija.prekrsaji.push({ vrsta: "collision", ozbiljnost: "fail", t, x: st.x, y: st.y, detalji: {} });
+              zvuk.crash();
             }
             sudari.set(n.id, t);
           }
@@ -678,6 +743,8 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
           sada = pozaSlobodno(st);
           if (st.udar && !bioUdar) haptika(UDAR_HAPTIKA);
           bioUdar = st.udar;
+          if (Math.abs(st.v) > GRAD_IZVUKAO_SE) zaglavljenT = 0;
+          else if ((st.udar || dodir) && st.v === 0) zaglavljenT += DT;
           acc -= DT;
           koraka += 1;
           if (debug) {
@@ -686,6 +753,17 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
           }
         }
         if (koraka === 8) acc = 0;
+        if (stoji) {
+          zvuk.engineOff();
+          zadnjiTreptaj = null;
+        } else {
+          // U rikvercu je kočnica gas.
+          zvuk.engine(Math.abs(st.v), st.rikverc ? inputRef.current.brake : inputRef.current.throttle);
+          // Klik u ritmu u kojem trepću lampica i žmigavac na autu.
+          const svijetli = inputRef.current.indicator ? zmigavacSvijetli(simTRef.current) : null;
+          if (svijetli !== null && svijetli !== zadnjiTreptaj) zvuk.tick(svijetli);
+          zadnjiTreptaj = svijetli;
+        }
         const alfa = acc / DT;
         const pos: Point = {
           x: prije.pos.x + (sada.pos.x - prije.pos.x) * alfa,
@@ -774,6 +852,7 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
             kmh: Math.abs(st.v) * 3.6,
             ulica: iv.ime,
             rikverc: st.rikverc,
+            zaglavljen: zaglavljenT >= GRAD_ZAGLAVLJEN,
             sat: satTekst(sat()),
             fps: debug ? fps : null,
             vozila: debug ? saobracaj.npc.length : null,
@@ -828,6 +907,7 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
       upisiDanRef.current?.();
       upisiDanRef.current = null;
       cancelAnimationFrame(raf);
+      zvuk.engineOff();
       observer?.disconnect();
       renderer?.destroy();
     };
@@ -979,6 +1059,7 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
           ))}
         </fieldset>
       </div>
+      {kisa && <p className="text-sm font-semibold">{t.gradRainNote}</p>}
       <p className="text-sm text-text-muted">{t.gradHint}</p>
     </>
   );
@@ -986,13 +1067,14 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
   return (
     <IgraOkvir
       izlaz={{
-        label: t.tripBack,
+        label: t.gradExit,
         onClick: () => {
           volan.release();
           onExit();
         },
       }}
-      naslov={t.gradTitle}
+      naslov={t.gradCity}
+      naMeni={setMeniOtvoren}
       naOtvaranje={() => volan.release()}
       podesavanja={(zatvori) => podesavanja(zatvori)}
       kontrole={
@@ -1057,18 +1139,28 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
         {faza === "voznja" && kartica && !udaren && !zapisnik && !rezultat && (
           <div
             role="alert"
-            className={`absolute top-2 right-2 max-w-[18rem] rounded-md border p-2 text-xs shadow-soft ${
-              kartica.ozbiljnost === "fail" ? "border-err-line bg-err-soft" : "border-glass-line bg-bg"
+            // Puna podloga: ispod je mapa, pa se preko providne ne čita.
+            className={`absolute top-2 right-2 z-[5] w-[calc(100%-10.75rem)] max-w-[18rem] rounded-md border border-l-4 bg-surface p-2.5 text-xs leading-snug shadow-soft ${
+              kartica.ozbiljnost === "fail" ? "border-err" : "border-glass-line-strong"
             }`}
           >
-            <p className={`font-display font-bold ${kartica.ozbiljnost === "fail" ? "text-err" : "text-text-muted"}`}>
+            <p className={`font-display text-sm leading-tight font-bold ${kartica.ozbiljnost === "fail" ? "text-err" : "text-text"}`}>
               {naslovPrekrsaja(kartica, t)}
             </p>
             <p className="mt-1">{praviloPrekrsaja(kartica, t)}</p>
+            {PENALTIES_ENABLED && <PenaltyLine penaltyRef={kaznaPrekrsaja(kartica)} t={t} />}
           </div>
         )}
         {faza === "voznja" && (
           <div className="absolute right-2 bottom-2 flex gap-1">
+            <button
+              type="button"
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? t.gameSoundOff : t.gameSoundOn}
+              className="mr-1 inline-flex h-9 w-9 items-center justify-center rounded-md border border-glass-line bg-surface"
+            >
+              {muted ? <VolumeX aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" /> : <Volume2 aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={() => setZum((z) => Math.min(GRAD_ZUM.length - 1, z + 1))}
@@ -1090,8 +1182,9 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
           </div>
         )}
         {faza === "voznja" && (
-          <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-2">
-            {/* Ograničenje samo kad ga OSM zna — bez pretpostavke, pravila još nema. */}
+          // Na telefonu uska kolona, da put ostane vidljiv; položen telefon nema
+          // visine, pa se sve ređa u red i ne stiže do mini mape.
+          <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1.5 sm:gap-2 [@media(max-height:500px)]:max-w-[calc(100%-19.5rem)] [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap">
             <div className="flex items-start gap-2">
               <Brzinomjer brzina={hud.kmh} ogranicenje={ogranicenje} t={t} />
               {hud.rikverc && (
@@ -1103,22 +1196,27 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
                 </p>
               )}
             </div>
-            <p className="max-w-[16rem] rounded-md border border-glass-line bg-surface/85 backdrop-blur-md px-2 py-1 text-xs font-semibold">
-              <span aria-label={t.gradClock}>{hud.sat}</span> · {t.gradStreet}: {hud.ulica || t.gradUnnamed}
-              {hud.fps !== null ? ` · ${hud.fps.toFixed(0)} fps` : ""}
-              {hud.vozila !== null ? ` · ${hud.vozila} vozila` : ""}
-              {hud.parkirano !== null ? ` · ${hud.parkirano} parkirano` : ""}
-              {hud.pjesaka !== null ? ` · ${hud.pjesaka} pješaka` : ""}
-              {hud.korakMs !== null ? ` · korak ${hud.korakMs.toFixed(2)} ms` : ""}
-            </p>
+            <div className="max-w-[9.5rem] rounded-md border border-glass-line bg-surface/85 px-2 py-1 text-xs leading-snug font-semibold backdrop-blur-md sm:max-w-[16rem]">
+              <p>
+                <span aria-label={t.gradClock}>{hud.sat}</span> · <span className="sr-only">{t.gradStreet}: </span>
+                {hud.ulica || t.gradUnnamed}
+                {hud.fps !== null ? ` · ${hud.fps.toFixed(0)} fps` : ""}
+                {hud.vozila !== null ? ` · ${hud.vozila} vozila` : ""}
+                {hud.parkirano !== null ? ` · ${hud.parkirano} parkirano` : ""}
+                {hud.pjesaka !== null ? ` · ${hud.pjesaka} pješaka` : ""}
+                {hud.korakMs !== null ? ` · korak ${hud.korakMs.toFixed(2)} ms` : ""}
+              </p>
+              <p className="text-text-muted" aria-live="polite">
+                {t.gradViolations}: {prekrsaji.length}
+                <span className="hidden sm:inline"> · {t.gradStatClean.replace("{n}", String(hud.cisto))}</span>
+              </p>
+            </div>
+            {/* Na telefonu isto piše u podešavanjima, uz izbor vremena. */}
             {kisa && (
-              <p className="max-w-[16rem] rounded-md border border-glass-line bg-surface/85 backdrop-blur-md px-2 py-1 text-xs font-semibold">
+              <p className="hidden sm:block [@media(max-height:500px)]:hidden max-w-[16rem] rounded-md border border-glass-line bg-surface/85 backdrop-blur-md px-2 py-1 text-xs font-semibold">
                 {t.gradRainNote}
               </p>
             )}
-            <p className="rounded-md border border-glass-line bg-surface/85 backdrop-blur-md px-2 py-1 text-xs font-semibold" aria-live="polite">
-              {t.gradViolations}: {prekrsaji.length} · {t.gradStatClean.replace("{n}", String(hud.cisto))}
-            </p>
             {hud.ispit && (
               <p className="rounded-md border border-accent-2 bg-accent px-2 py-1 text-xs font-bold text-white tabular-nums">
                 {t.gradExamHud
@@ -1140,8 +1238,17 @@ export default function GradScreen({ onExit }: { onExit: () => void }) {
             <MiniMapaGrada ulice={ulice} auto={hud.mini.auto} ruta={hud.mini.ruta} cilj={hud.mini.cilj} t={t} />
           </div>
         )}
+        {faza === "voznja" && hud.zaglavljen && !udaren && !zapisnik && !rezultat && (
+          <p
+            role="status"
+            // Na položenom telefonu dolje, između mape i dugmadi — gore je kartica prekršaja.
+            className="pointer-events-none absolute top-[40%] [@media(max-height:500px)]:top-auto [@media(max-height:500px)]:bottom-2 [@media(max-height:500px)]:translate-y-0 left-1/2 w-max max-w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-md border border-accent-2 bg-surface px-3 py-2 text-center text-sm font-semibold shadow-soft"
+          >
+            {t.gradStuck}
+          </p>
+        )}
         {faza === "voznja" && poruka && !kartica && (
-          <p role="status" className="absolute top-2 right-2 max-w-[18rem] rounded-md border border-accent-2 bg-bg px-2 py-1 text-xs font-semibold shadow-soft">
+          <p role="status" className="absolute top-2 right-2 max-w-[min(18rem,calc(100%-10.75rem))] rounded-md border border-accent-2 bg-bg px-2 py-1 text-xs font-semibold shadow-soft">
             {poruka}
           </p>
         )}

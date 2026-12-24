@@ -141,7 +141,13 @@ export function createSound(): Sound {
 
   const ensure = (): AudioContext | null => {
     if (muted) return null;
-    if (ctx) return ctx;
+    if (ctx) {
+      // Telefon zaustavi zvuk pri pozivu ili zaključavanju ekrana.
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      return ctx;
+    }
+    // Prije prve radnje korisnika kontekst bi ostao zaustavljen (direktan link na vožnju).
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
     const C = audioCtor();
     if (!C) return null;
     try {

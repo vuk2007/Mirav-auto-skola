@@ -8,6 +8,7 @@ import type { Dict, Lang } from "@/lib/i18n";
 import type { BestExam, PracticeState } from "@/lib/storage";
 import type { ChoiceQuestion } from "@/lib/types";
 import CategoryChips from "./CategoryChips";
+import GradKartica from "./GradKartica";
 import ProbnoPitanje from "./ProbnoPitanje";
 import Button from "./ui/Button";
 import SectionLabel from "./ui/SectionLabel";
@@ -22,6 +23,8 @@ interface LandingProps {
   onStartExam: () => void;
   onStartSimulator: () => void;
   onStartGame: () => void;
+  /** Virtuelna vožnja kroz Podgoricu — otvara se odmah, bez spiska situacija. */
+  onStartGrad: () => void;
   /** Sačuvana vježba, ako postoji — nudi „Nastavi gdje si stao". */
   saved: PracticeState | null;
   best: BestExam | null;
@@ -31,7 +34,8 @@ interface LandingProps {
 
 /**
  * Početna: naslov i uvod, pa četiri režima kao jednake kartice na koje se
- * klikne cijela, i ispod njih vježba po kategoriji (jedan klik). Svaki režim
+ * klikne cijela, ispod njih posebna kartica virtuelne vožnje kroz Podgoricu, pa
+ * vježba po kategoriji (jedan klik). Svaki režim
  * se pominje samo jednom. Na širokom ekranu desno od naslova stoji pravo
  * pitanje za probu.
  *
@@ -48,6 +52,7 @@ export default function Landing({
   onStartExam,
   onStartSimulator,
   onStartGame,
+  onStartGrad,
   saved,
   best,
   starting,
@@ -117,6 +122,10 @@ export default function Landing({
               disabled={starting}
             />
           </section>
+
+          <div className="mt-3">
+            <GradKartica t={t} onClick={onStartGrad} disabled={starting} />
+          </div>
 
           <p className="mt-3 min-h-5 text-sm text-text-muted" aria-live="polite">
             {starting ? t.loading : ""}

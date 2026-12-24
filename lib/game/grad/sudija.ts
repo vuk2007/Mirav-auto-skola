@@ -8,6 +8,7 @@ import {
   GRAD_CEKA_NA_ULAZ,
   GRAD_IZLAZ_POTVRDA,
   GRAD_LIJEVO_TRAJE,
+  GRAD_ODVOJEN_KOLOVOZ,
   GRAD_PRILAZ_DO,
   GRAD_PUNA_POSLIJE_PROMJENE,
   GRAD_PRSTEN_IZLAZ,
@@ -689,6 +690,20 @@ function putKrozRaskrsnicu(g: GradZaSudiju, r: number, od: number, do_: number):
   return put;
 }
 
+/**
+ * Jednosmjerna ivica je polovina fizički odvojenog puta: ista ulica ima u
+ * blizini i kolovoz u suprotnom smjeru. Prsten kružnog toka to nije — njegova
+ * druga strana takođe ide suprotno. Kazna je druga (`gradKazne.ts`).
+ */
+function odvojenKolovoz(g: GradZaSudiju, iv: Ivica, st: SlobodnoVozilo, pravac: Point): boolean {
+  if (iv.kruzni || !iv.ime || iv.smjer === 0) return false;
+  return oseBlizu(g.povrsina, st.x, st.y, GRAD_ODVOJEN_KOLOVOZ).some((o) => {
+    const d = g.mreza.ivice[o.ivica]!;
+    if (d.i === iv.i || d.kruzni || d.smjer === 0 || d.ime !== iv.ime) return false;
+    return (o.pravac.x * pravac.x + o.pravac.y * pravac.y) * d.smjer * iv.smjer < -0.9;
+  });
+}
+
 function prijavi(
   s: Sudija,
   st: SlobodnoVozilo,
@@ -1133,7 +1148,7 @@ export function sudi(
     if (!dozvoljen && Math.abs(st.v) > GRAD_SUPROTNO_BRZINA) {
       s.suprotnoT += DT;
       if (s.suprotnoT >= GRAD_SUPROTNO_TRAJE && s.suprotnoIvica !== osa.ivica) {
-        prijavi(s, st, t, "wrongWay", { ulica: iv.ime });
+        prijavi(s, st, t, "wrongWay", { ulica: iv.ime, odvojen: odvojenKolovoz(g, iv, st, osa.pravac) ? 1 : 0 });
         s.suprotnoIvica = osa.ivica;
       }
     } else if (dozvoljen) {
@@ -1159,7 +1174,7 @@ export function sudi(
     if (imaStrane && st.v > 0 && !uzPromjenu && bokUSmjeru < razdjelnik - s.vozilo.sirina / 2) {
       s.lijevoT += DT;
       if (s.lijevoT >= GRAD_LIJEVO_TRAJE && !s.lijevoPrijavljeno) {
-        prijavi(s, st, t, "wrongSide", { sekundi: GRAD_LIJEVO_TRAJE });
+        prijavi(s, st, t, "wrongSide", { sekundi: GRAD_LIJEVO_TRAJE, trake: nTraka });
         s.lijevoPrijavljeno = true;
       }
     } else {

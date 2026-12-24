@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { DEFAULT_LANG, dict, type Dict, type Lang } from "@/lib/i18n";
+import { DEFAULT_LANG, dict, isLang, type Dict, type Lang } from "@/lib/i18n";
 import { loadLang, saveLang } from "@/lib/storage";
 import LiteratureModal from "./LiteratureModal";
 
@@ -36,7 +36,10 @@ export default function AppProvider({ children }: { children: React.ReactNode })
 
   // Zapamćeni jezik se čita tek na klijentu — server ne zna za localStorage.
   useEffect(() => {
-    const stored = loadLang();
+    // `?jezik=` je za link iz ugrađene verzije: okvir na tuđem sajtu ne dijeli
+    // zapamćeni jezik sa novom karticom.
+    const izAdrese = new URLSearchParams(window.location.search).get("jezik");
+    const stored = isLang(izAdrese) ? izAdrese : loadLang();
     if (stored) {
       setLangState(stored);
       document.documentElement.lang = htmlLang(stored);

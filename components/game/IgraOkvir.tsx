@@ -21,6 +21,7 @@ export default function IgraOkvir({
   podesavanja,
   kontrole,
   naOtvaranje,
+  naMeni,
   children,
 }: {
   izlaz: { label: string; onClick: () => void };
@@ -29,6 +30,8 @@ export default function IgraOkvir({
   kontrole?: ReactNode;
   /** Meni se otvara — npr. pusti volan, da auto ne vozi sam dok se bira. */
   naOtvaranje?: () => void;
+  /** Meni je otvoren ili zatvoren — vožnja stoji dok je otvoren. */
+  naMeni?: (otvoren: boolean) => void;
   children: ReactNode;
 }) {
   const { t } = useApp();
@@ -36,6 +39,10 @@ export default function IgraOkvir({
   const meni = useRef<HTMLDivElement | null>(null);
   const dugme = useRef<HTMLButtonElement | null>(null);
   const zatvori = () => setOtvoren(false);
+
+  const naMeniRef = useRef(naMeni);
+  naMeniRef.current = naMeni;
+  useEffect(() => naMeniRef.current?.(otvoren), [otvoren]);
 
   // Stranica ispod se ne skroluje dok se vozi (prst na volanu bi je pomjerao).
   useEffect(() => {
@@ -76,6 +83,7 @@ export default function IgraOkvir({
             type="button"
             aria-expanded={otvoren}
             aria-controls="igra-podesavanja"
+            aria-label={t.igraPodesavanja}
             onClick={() => {
               if (!otvoren) naOtvaranje?.();
               setOtvoren((x) => !x);
@@ -87,7 +95,8 @@ export default function IgraOkvir({
             }`}
           >
             <Settings2 aria-hidden="true" strokeWidth={1.5} className="h-4 w-4" />
-            <span>{t.igraPodesavanja}</span>
+            {/* Na telefonu samo ikonica: traka je uska, a naziv mora da stane. */}
+            <span className="hidden sm:inline">{t.igraPodesavanja}</span>
             <ChevronDown
               aria-hidden="true"
               strokeWidth={1.5}

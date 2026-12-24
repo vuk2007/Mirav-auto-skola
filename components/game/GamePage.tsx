@@ -1,9 +1,10 @@
 "use client";
 
-import { Building2, Map as MapIcon, Repeat, Route, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, Repeat, Route, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import GradKartica from "@/components/GradKartica";
 import LangSwitch from "@/components/LangSwitch";
 import TemaSwitch from "@/components/TemaSwitch";
 import Button from "@/components/ui/Button";
@@ -46,18 +47,27 @@ const PRIKAZI_PUTOVANJE_I_RUTU = process.env.NODE_ENV !== "production";
  * Alternativa bi bila da se spisak ne crta dok se ne učita — to bi značilo
  * prazan ekran na svakom otvaranju, zbog podatka koji je čista dekoracija.
  */
-export default function GamePage({ showLanguage = true }: { showLanguage?: boolean }) {
+export default function GamePage({
+  showLanguage = true,
+  izlazIzGrada,
+}: {
+  showLanguage?: boolean;
+  /** Otvori odmah vožnju kroz Podgoricu; izlaz iz nje vraća odakle se došlo. */
+  izlazIzGrada?: () => void;
+}) {
   const { lang, t } = useApp();
   const [progress, setProgress] = useState<GameProgressMap>({});
   const [activeId, setActiveId] = useState<string | null>(null);
   const [shift, setShift] = useState(false);
   const [trip, setTrip] = useState(false);
   const [ruta, setRuta] = useState(false);
-  const [grad, setGrad] = useState(false);
+  const [grad, setGrad] = useState(izlazIzGrada !== undefined);
   const [editor, setEditor] = useState(false);
 
   useEffect(() => {
     setProgress(loadGameProgress());
+    // `/igra?grad=1` — direktan link na virtuelnu vožnju.
+    if (new URLSearchParams(window.location.search).get("grad") === "1") setGrad(true);
     if (GradEditor && new URLSearchParams(window.location.search).get("editor") === "1") setEditor(true);
   }, []);
 
@@ -90,7 +100,7 @@ export default function GamePage({ showLanguage = true }: { showLanguage?: boole
       {editor && GradEditor ? (
         <GradEditor />
       ) : grad ? (
-        <GradScreen onExit={() => setGrad(false)} />
+        <GradScreen onExit={izlazIzGrada ?? (() => setGrad(false))} />
       ) : ruta ? (
         <RouteScreen onExit={() => setRuta(false)} />
       ) : trip ? (
@@ -109,6 +119,8 @@ export default function GamePage({ showLanguage = true }: { showLanguage?: boole
         />
       ) : (
         <>
+          <GradKartica t={t} onClick={() => setGrad(true)} />
+
           <ScenarioPicker
             scenarios={SCENARIOS}
             progress={progress}
@@ -132,9 +144,6 @@ export default function GamePage({ showLanguage = true }: { showLanguage?: boole
                   <NacinVoznje ikona={Route} naslov={t.rutaTitle} opis={t.rutaDesc} dugme={t.rutaStart} onClick={() => setRuta(true)} />
                 </>
               )}
-              {/* Grad u razmjeri 1:1 (faza 6) — za sada probna vožnja bez pravila,
-                  da se Podgorica pogleda dok se gradi. */}
-              <NacinVoznje ikona={Building2} naslov={t.gradTitle} opis={t.gradDesc} dugme={t.gradStart} onClick={() => setGrad(true)} />
               {/* Smjena stoji ispod spiska: prvo se uče situacije, pa se onda vozi
                   bez kraja. */}
               <NacinVoznje ikona={Repeat} naslov={t.shiftTitle} opis={t.shiftDesc} dugme={t.shiftStart} onClick={() => setShift(true)} />

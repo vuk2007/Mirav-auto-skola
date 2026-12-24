@@ -15,7 +15,7 @@ import type { Dict } from "@/lib/i18n";
 
 /** Poluprečnik prikaza [m]. */
 export const MINI_POLUPRECNIK = 260;
-// Strana mape: 150 px, na niskom ekranu 96 px (klase na `figure`).
+// Strana mape: 150 px, na telefonu 112 px, na niskom ekranu 96 px (klase na `figure`).
 
 export interface MrljaUlica {
   centar: Point;
@@ -54,7 +54,7 @@ export default function MiniMapaGrada({ ulice, auto, ruta, cilj, t }: MiniMapaGr
     <figure
       aria-label={t.gradMiniMap}
       // Na niskom ekranu (telefon položen) manja, da ne pokrije HUD.
-      className="relative h-[150px] w-[150px] overflow-hidden rounded-full border-2 border-glass-line bg-surface/85 backdrop-blur-md shadow-soft [@media(max-height:500px)]:h-24 [@media(max-height:500px)]:w-24"
+      className="relative h-28 w-28 overflow-hidden sm:h-[150px] sm:w-[150px] rounded-full border-2 border-glass-line bg-surface/85 backdrop-blur-md shadow-soft [@media(max-height:500px)]:h-24 [@media(max-height:500px)]:w-24"
     >
       <svg
         viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`}
@@ -74,7 +74,7 @@ export default function MiniMapaGrada({ ulice, auto, ruta, cilj, t }: MiniMapaGr
         {/* Auto: strelica u središtu, uvijek nagore. */}
         <path d="M0 -20 L13 14 L0 7 L-13 14 Z" fill="#1d3c8f" stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
       </svg>
-      <figcaption className="absolute bottom-1 left-0 right-0 text-center text-[8px] text-text-muted">{t.gradOsmAttribution}</figcaption>
+      <figcaption className="absolute right-0 bottom-3 left-0 text-center text-[7px] leading-none text-text-muted sm:bottom-2 sm:text-[8px]">{t.gradOsmAttribution}</figcaption>
     </figure>
   );
 }

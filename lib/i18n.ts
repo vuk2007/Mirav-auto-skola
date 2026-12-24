@@ -252,6 +252,11 @@ export interface Dict {
   rutaStart: string;
   gradTitle: string;
   gradDesc: string;
+  /** Kratak naziv u traci iznad vožnje. */
+  gradCity: string;
+  gradExit: string;
+  /** Auto je zapelo uz ivičnjak ili drugo vozilo. */
+  gradStuck: string;
   gradStart: string;
   gradLoading: string;
   gradFailed: string;
@@ -828,8 +833,11 @@ const me: Dict = {
   rutaDesc:
     "Cijela ruta u jednom potezu, po stvarnim putevima Crne Gore. Bez zastajanja između dionica.",
   rutaStart: "Vozi rutu",
-  gradTitle: "Podgorica — slobodna vožnja (probno)",
-  gradDesc: "Cijela Podgorica iz OpenStreetMap-a, u stvarnoj veličini. Za sada bez pravila i bez drugih vozila — samo ulice, da se grad pogleda.",
+  gradTitle: "Virtuelna vožnja kroz Podgoricu",
+  gradDesc: "Vozite pravim ulicama Podgorice, sa drugim vozilima, pješacima i semaforima. Igra zapisuje prekršaje i pokazuje kazne, a možete izabrati cilj ili probati ispitnu rutu.",
+  gradCity: "Podgorica",
+  gradExit: "Izlaz",
+  gradStuck: "Zapeli ste? Držite kočnicu za vožnju unazad, a gas za naprijed.",
   gradStart: "Vozi po Podgorici",
   gradLoading: "Učitavam grad…",
   gradFailed: "Grad nije učitan.",
@@ -1395,8 +1403,11 @@ const en: Dict = {
   rutaDesc:
     "A whole route in one go, along the real roads of Montenegro. No stopping between legs.",
   rutaStart: "Drive the route",
-  gradTitle: "Podgorica — free drive (preview)",
-  gradDesc: "All of Podgorica from OpenStreetMap, at real scale. No rules and no other vehicles yet — just the streets, to look around the city.",
+  gradTitle: "Virtual drive through Podgorica",
+  gradDesc: "Drive the real streets of Podgorica, with other vehicles, pedestrians and traffic lights. The game records violations and shows the fines, and you can pick a destination or try an exam route.",
+  gradCity: "Podgorica",
+  gradExit: "Exit",
+  gradStuck: "Stuck? Hold the brake to back up, and the throttle to go forward.",
   gradStart: "Drive around Podgorica",
   gradLoading: "Loading the city…",
   gradFailed: "The city did not load.",
@@ -1967,8 +1978,11 @@ const sq: Dict = {
   rutaDesc:
     "I gjithë itinerari pa ndërprerje, nëpër rrugët e vërteta të Malit të Zi. Pa ndalesa mes pjesëve.",
   rutaStart: "Ngis itinerarin",
-  gradTitle: "Podgorica — ngasje e lirë (provë)",
-  gradDesc: "E gjithë Podgorica nga OpenStreetMap, në madhësi reale. Ende pa rregulla dhe pa automjete të tjera — vetëm rrugët, për ta parë qytetin.",
+  gradTitle: "Ngasje virtuale nëpër Podgoricë",
+  gradDesc: "Ngisni nëpër rrugët e vërteta të Podgoricës, me automjete të tjera, këmbësorë dhe semaforë. Loja i shënon shkeljet dhe tregon gjobat, ndërsa ju mund të zgjidhni një destinacion ose të provoni një rrugë provimi.",
+  gradCity: "Podgorica",
+  gradExit: "Dil",
+  gradStuck: "Ngecët? Mbani frenin për të shkuar mbrapsht dhe gazin për përpara.",
   gradStart: "Ngis nëpër Podgoricë",
   gradLoading: "Po ngarkohet qyteti…",
   gradFailed: "Qyteti nuk u ngarkua.",
@@ -2541,8 +2555,11 @@ const ru: Dict = {
   rutaDesc:
     "Весь маршрут за один раз, по настоящим дорогам Черногории. Без остановок между участками.",
   rutaStart: "Проехать маршрут",
-  gradTitle: "Подгорица — свободная езда (пробно)",
-  gradDesc: "Вся Подгорица из OpenStreetMap в реальном масштабе. Пока без правил и без других машин — только улицы, чтобы осмотреть город.",
+  gradTitle: "Виртуальная поездка по Подгорице",
+  gradDesc: "Поездка по настоящим улицам Подгорицы, с другими машинами, пешеходами и светофорами. Игра записывает нарушения и показывает штрафы, а вы можете выбрать цель или попробовать экзаменационный маршрут.",
+  gradCity: "Подгорица",
+  gradExit: "Выход",
+  gradStuck: "Застряли? Удерживайте тормоз, чтобы ехать назад, и газ, чтобы ехать вперёд.",
   gradStart: "Ехать по Подгорице",
   gradLoading: "Загружаю город…",
   gradFailed: "Город не загрузился.",
@@ -3110,8 +3127,11 @@ const tr: Dict = {
   rutaDesc:
     "Karadağ'ın gerçek yollarında bütün bir rota, tek seferde. Etaplar arasında durma yok.",
   rutaStart: "Rotayı sür",
-  gradTitle: "Podgorica — serbest sürüş (önizleme)",
-  gradDesc: "OpenStreetMap'ten tüm Podgorica, gerçek ölçekte. Henüz kural ve başka araç yok — yalnızca şehri gezmek için sokaklar.",
+  gradTitle: "Podgorica'da sanal sürüş",
+  gradDesc: "Podgorica'nın gerçek sokaklarında, diğer araçlar, yayalar ve trafik ışıklarıyla sürün. Oyun ihlalleri kaydeder ve cezaları gösterir; bir varış noktası seçebilir ya da sınav güzergâhını deneyebilirsiniz.",
+  gradCity: "Podgorica",
+  gradExit: "Çıkış",
+  gradStuck: "Takıldınız mı? Geri gitmek için freni, ileri gitmek için gazı basılı tutun.",
   gradStart: "Podgorica'da sür",
   gradLoading: "Şehir yükleniyor…",
   gradFailed: "Şehir yüklenemedi.",

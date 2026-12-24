@@ -28,6 +28,9 @@ export const LinkKazne = dynamic(() => import("./PenaltyNote").then((m) => m.Lin
   ssr: false,
 });
 
+/** Kazna u jednom redu, za karticu prekršaja u gradu. */
+export const PenaltyLine = dynamic(() => import("./PenaltyNote").then((m) => m.PenaltyLine), { ssr: false });
+
 /** Ulaz za igru „Prođi raskrsnicu" — vidi `PenaltyForRef` u PenaltyNote.tsx. */
 export const PenaltyForRef = dynamic(
   () => import("./PenaltyNote").then((m) => m.PenaltyForRef),

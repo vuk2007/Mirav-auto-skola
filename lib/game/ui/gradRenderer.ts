@@ -18,6 +18,7 @@ import {
   CAR_WIDTH,
   GRAD_2_5D,
   GRAD_2_5D_NAJVISE,
+  GRAD_FAROVI_DRUGIH,
   GRAD_FAROVI_DUZINA,
   GRAD_FAROVI_UGAO,
   GRAD_KISA_BRZINA,
@@ -278,31 +279,45 @@ function rgb01(hex: string): [number, number, number] {
   return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
 }
 
-/**
- * Svjetlost, jednom po crtaču: bijela u središtu (`cx`, u pikselima od lijeve
- * ivice teksture od 128), providna na ivici. Lampa ima središte u sredini;
- * snop farova na lijevoj ivici — najjači tik ispred haube, pa blijedi naprijed.
- */
-function teksturaSjaja(cx = 64): Texture {
+/** Svjetlost lampe, jednom po crtaču: bijela u sredini, providna na ivici. */
+function teksturaSjaja(): Texture {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d")!;
-  const r = g.createRadialGradient(cx, 64, 0, cx, 64, 128 - cx);
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, "rgba(255,255,255,1)");
   r.addColorStop(0.45, "rgba(255,255,255,0.45)");
   r.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
-  if (cx !== 64) {
-    // Snop blijedi i poprijeko, da nema tvrdih bočnih ivica.
-    const poprijeko = g.createLinearGradient(0, 0, 0, 128);
-    poprijeko.addColorStop(0, "rgba(0,0,0,0)");
-    poprijeko.addColorStop(0.5, "rgba(0,0,0,1)");
-    poprijeko.addColorStop(1, "rgba(0,0,0,0)");
-    g.globalCompositeOperation = "destination-in";
-    g.fillStyle = poprijeko;
-    g.fillRect(0, 0, 128, 128);
+  return Texture.from(c);
+}
+
+/**
+ * Snop farova, jednom po crtaču: kupa koja kreće od haube široka koliko auto i
+ * širi se naprijed. Blijedi na sve četiri strane — i uz samu haubu, da se ne
+ * vidi ravna ivica teksture.
+ */
+function teksturaSnopa(): Texture {
+  const N = 128;
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d")!;
+  const slika = g.createImageData(N, N);
+  // Širina auta u odnosu na najširi dio snopa.
+  const pocetak = CAR_WIDTH / 2 / (Math.tan((GRAD_FAROVI_UGAO * Math.PI) / 180) * GRAD_FAROVI_DUZINA);
+  for (let py = 0; py < N; py++) {
+    const y = Math.abs((py + 0.5) / N - 0.5) * 2;
+    for (let px = 0; px < N; px++) {
+      const x = (px + 0.5) / N;
+      const poprijeko = y / (pocetak + (1 - pocetak) * x);
+      const jacina = Math.min(1, x / 0.08) * (1 - x) ** 1.4 * Math.max(0, 1 - poprijeko * poprijeko) ** 1.5;
+      const i = 4 * (py * N + px);
+      slika.data[i] = slika.data[i + 1] = slika.data[i + 2] = 255;
+      slika.data[i + 3] = Math.round(255 * jacina);
+    }
   }
+  g.putImageData(slika, 0, 0);
   return Texture.from(c);
 }
 
@@ -613,11 +628,14 @@ export async function createGradRenderer(
   const kisa = new Graphics();
   const sjaj = teksturaSjaja();
   const boje = izgled.palete.osvjetljenje;
-  const tSnop = teksturaSjaja(0);
+  const tSnop = teksturaSnopa();
   const snop = new Sprite(tSnop);
   snop.anchor.set(0, 0.5);
   snop.tint = boje.farovi;
   sSvjetla.addChild(snop);
+  // Isti snop, kraći, za druge vozače — po jedan sprajt na vozilo sa svjetlima.
+  const snopovi = new Container();
+  sSvjetla.addChild(snopovi);
   // Sjaj otvorenih radnji uveče (stavka 8d): po jedan meki sjaj, iz zalihe.
   const sjajRadnji = new Container();
   sSvjetla.addChild(sjajRadnji);
@@ -1164,6 +1182,7 @@ export async function createGradRenderer(
       // Drugi vozači (stavka 7): ista karoserija, njihova boja; kočnica i
       // žmigavac kao kod igrača, u mraku i kratak snop farova.
       let hitnih = 0;
+      let snopova = 0;
       for (const v of vozila) {
         const L = v.duzina ?? CAR_LENGTH;
         const boja = v.hitno ? BOJE_HITNIH[v.hitno] : v.autobus ? BOJA_AUTOBUSA : BOJE_VOZILA[v.boja % BOJE_VOZILA.length]!;
@@ -1183,9 +1202,19 @@ export async function createGradRenderer(
         if (sSvjetla.visible) {
           const c = v.heading.x;
           const sn = v.heading.y;
-          farovi.circle(v.pos.x + c * (L / 2 + 3), v.pos.y + sn * (L / 2 + 3), 3).fill({ color: boje.farovi, alpha: mrak ? 0.25 : 0.1 });
+          const sp = (snopovi.children[snopova] as Sprite | undefined) ?? snopovi.addChild(new Sprite(tSnop));
+          sp.anchor.set(0, 0.5);
+          sp.tint = boje.farovi;
+          sp.alpha = mrak ? 0.45 : 0.15;
+          sp.width = GRAD_FAROVI_DRUGIH;
+          sp.height = 2 * Math.tan((GRAD_FAROVI_UGAO * Math.PI) / 180) * GRAD_FAROVI_DRUGIH;
+          sp.position.set(v.pos.x + c * (L / 2 - 0.3), v.pos.y + sn * (L / 2 - 0.3));
+          sp.rotation = Math.atan2(sn, c);
+          sp.visible = true;
+          snopova += 1;
         }
       }
+      for (let i = snopova; i < snopovi.children.length; i++) snopovi.children[i]!.visible = false;
       for (let i = hitnih; i < sjajHitnih.children.length; i++) sjajHitnih.children[i]!.visible = false;
       if (igrac) {
         const ugao = Math.atan2(igrac.heading.y, igrac.heading.x);
@@ -1193,7 +1222,7 @@ export async function createGradRenderer(
         const sin = Math.sin(ugao);
         nacrtajAuto(igrac.pos, igrac.heading, BOJE.igrac, igrac.koci, igrac.rikverc, igrac.tocak, igrac.zmigavac);
 
-        // Farovi: meki izduženi snop ispred auta (sjaj razvučen u elipsu), jači
+        // Farovi: meki snop ispred auta (`teksturaSnopa`), jači
         // u mraku nego po danu kad pada kiša. Upaljeni u mraku i po kiši, kao
         // što propis traži.
         snop.visible = sSvjetla.visible;

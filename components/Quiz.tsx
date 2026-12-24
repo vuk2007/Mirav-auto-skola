@@ -121,6 +121,8 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
   const isPractice = mode === "vjezba";
   const isSimulator = mode === "simulator";
   const isGame = mode === "igra";
+  /** Igra otvorena karticom virtuelne vožnje: pravo u grad, bez spiska situacija. */
+  const [igraGrad, setIgraGrad] = useState(false);
 
   // ── Upozorenje o jeziku ispita (EN/RU) ─────────────────────────────────────
   /**
@@ -254,8 +256,9 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
    * Igra ne treba bazu pitanja — raskrsnice i scenariji su u kodu, pa se ekran
    * mijenja odmah, bez učitavanja i bez `starting`.
    */
-  const startGame = useCallback(() => {
+  const startGame = useCallback((grad = false) => {
     setLoadError(null);
+    setIgraGrad(grad);
     resetSession();
     setMode("igra");
     setSecondsLeft(null);
@@ -628,7 +631,13 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
           onResumePractice={() => withLanguageNotice(() => void startPractice(saved))}
           onStartExam={() => void prepareExam()}
           onStartSimulator={() => void startSimulator()}
-          onStartGame={startGame}
+          onStartGame={() => startGame()}
+          // Ugrađena verzija je okvir visok koliko sadržaj, pa bi volan bio ispod
+          // ekrana: vožnja se tamo otvara u novoj kartici, preko cijelog ekrana.
+          onStartGrad={() => {
+            if (compact) window.open(`/igra?grad=1&jezik=${lang}`, "_blank", "noopener");
+            else startGame(true);
+          }}
           saved={saved}
           best={best}
           starting={starting}
@@ -651,7 +660,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
         <SimulatorShell photoScenarios={scenarios} t={t} lang={lang} />
       )}
 
-      {screen === "kviz" && isGame && <GamePage showLanguage={false} />}
+      {screen === "kviz" && isGame && <GamePage showLanguage={false} izlazIzGrada={igraGrad ? backToLanding : undefined} />}
 
       {screen === "kviz" && !isSimulator && !isGame && (
         <div ref={practiceTopRef} className={`scroll-mt-2 space-y-4 ${siroko ? "exam-wide" : ""}`}>
