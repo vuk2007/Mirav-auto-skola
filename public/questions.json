@@ -1471,7 +1471,7 @@
   },
   {
     "type": "text",
-    "text": "Noću vozаč može upotrijebiti svjetlosni znаk upozorenjа na putu u naselju, prilikom:",
+    "text": "Noću vozač može upotrijebiti svjetlosni znak upozorenja na putu u naselju, prilikom:",
     "options": {
       "a": "mimoilaženja sa drugim vozilom",
       "b": "mimoilaženja sa pješakom",
@@ -2143,7 +2143,7 @@
   },
   {
     "type": "text",
-    "text": "Kada vozila na rаskrsnicu dolаze iz suprotnih smjerovа i skreću ulijevo mimoilaze se:",
+    "text": "Kada vozila na raskrsnicu dolaze iz suprotnih smjerova i skreću ulijevo mimoilaze se:",
     "options": {
       "a": "sa desne strane",
       "b": "sa lijeve strane",
@@ -4167,7 +4167,7 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, ako sa - vozilom 2 zadržavate pravac kretanja:",
+    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, ako sa vozilom 2 zadržavate pravac kretanja:",
     "options": {
       "a": "nastaviću kretanje bez propuštanja vozila",
       "b": "nastaviću kretanje uz propuštanje samo vozila 1",
@@ -4234,7 +4234,7 @@
   },
   {
     "type": "image",
-    "text": "Ako je biciklista ušao u raskrsnicu na crveno svijetlo na - semaforu u smjeru svog kretanja, kao na slici:",
+    "text": "Ako je biciklista ušao u raskrsnicu na crveno svijetlo na semaforu u smjeru svog kretanja, kao na slici:",
     "options": {
       "a": "propisno vrši radnju prolaska kroz raskrsnicu",
       "b": "nepropisno jer treba da gura biciklo pored sebe",
@@ -4521,7 +4521,7 @@
     "options": {
       "a": "pravilom propuštanja vozila sa desne strane",
       "b": "pravilom propuštanja vozila sa lijeve strane",
-      "c": "vertikalnim saobraćajnim znakom ."
+      "c": "vertikalnim saobraćajnim znakom"
     },
     "correct": "c",
     "points": 3,
@@ -4672,7 +4672,7 @@
     "type": "image",
     "text": "U situaciji prikazanoj na slici redoslijed prolaska kroz raskrsnicu je regulisan:",
     "options": {
-      "a": "saobraćajnim znakom .",
+      "a": "saobraćajnim znakom",
       "b": "pravilom propuštanja vozila sa desne strane",
       "c": "horizontalnim oznakama"
     },
@@ -4975,7 +4975,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji kao na slici, kada prolazite pored vozila 2 koje se - kreće iz suprotnog smjera je radnja:",
+    "text": "U situaciji kao na slici, kada prolazite pored vozila 2 koje se kreće iz suprotnog smjera je radnja:",
     "options": {
       "a": "obilaženja",
       "b": "mimoilaženja",
@@ -5195,7 +5195,7 @@
     "text": "U situaciji prikazanoj na slici biciklisti se kreću:",
     "options": {
       "a": "nepropisno, jer su napravili kolonu",
-      "b": "nepropisno, jer ne nose prsluk sa reflektujućim osobinama .",
+      "b": "nepropisno, jer ne nose prsluk sa reflektujućim osobinama",
       "c": "propisno"
     },
     "correct": "c",
@@ -5584,7 +5584,7 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, ako - upravljate vozilom 1:",
+    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, ako upravljate vozilom 1:",
     "options": {
       "a": "nakon propuštanja vozila 2 moram skrenuti udesno",
       "b": "imam prvenstvo prolaza u odnosu na vozilo 2",
@@ -5737,7 +5737,7 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u sitaciji prikazanoj na slici, ako vozila - zadržavaju pravac kretanja, a upravljate sa vozilom 2:",
+    "text": "Kako ćete postupiti u sitaciji prikazanoj na slici, ako vozila zadržavaju pravac kretanja, a upravljate sa vozilom 2:",
     "options": {
       "a": "nastaviću kretanje bez propuštanja vozila",
       "b": "nastaviću kretanje nakon propuštanja samo vozila 3 i 4",
@@ -5891,7 +5891,7 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, kada - policijski službenik bočno ispruženih ruku i tijelom okrenutim prema vozilima 2 i 3 reguliše saobraćaj:",
+    "text": "Kako ćete postupiti u situaciji prikazanoj na slici, kada policijski službenik bočno ispruženih ruku i tijelom okrenutim prema vozilima 2 i 3 reguliše saobraćaj:",
     "options": {
       "a": "propustiću samo vozila 2 i 3",
       "b": "propustiću samo vozilo 4 i nastvaiti kretanja",
@@ -5958,7 +5958,7 @@
     "type": "image",
     "text": "Kako ćete postupiti u situaciji prikazanoj na slici:",
     "options": {
-      "a": "nastaviću kretanje bez propuštanja vozila .",
+      "a": "nastaviću kretanje bez propuštanja vozila",
       "b": "neću propustiti vozilo 3",
       "c": "propustiću vozila 2 i 3"
     },
@@ -6285,7 +6285,7 @@
     "text": "U situaciji prikazanoj na slici vozač vozila 1 treba da:",
     "options": {
       "a": "nastavi kretanje bez propuštanja vozila 2",
-      "b": "se zaustavi i nakon propuštanja vozila 2 nastavi kretanje .",
+      "b": "se zaustavi i nakon propuštanja vozila 2 nastavi kretanje",
       "c": "se zaustavi i prestroji u desnu saobraćajnu traku"
     },
     "correct": "b",
@@ -6371,8 +6371,8 @@
     "type": "image",
     "text": "U situaciji prikazanoj na slici:",
     "options": {
-      "a": "treba da nastavim kretanje ulijevo .",
-      "b": "mogu izvršti prestrojavanje u desnu traku .",
+      "a": "treba da nastavim kretanje ulijevo",
+      "b": "mogu izvršti prestrojavanje u desnu traku",
       "c": "bez prestrojavanja nastaviću kretanje pravo"
     },
     "correct": "b",
@@ -7111,7 +7111,7 @@
   },
   {
     "type": "ordering",
-    "text": "U situaciji prikazanoj na slici redoslijed prolaska vozila kroz - raskrsnicu je:",
+    "text": "U situaciji prikazanoj na slici redoslijed prolaska vozila kroz raskrsnicu je:",
     "answer_sequence": [
       "2",
       "3",
@@ -7264,7 +7264,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici, putničko vozilo 1 skreće - ulijevo, a traktor 2 zadržava pravac kretanja. Prvenstvo prolaza ima:",
+    "text": "U situaciji prikazanoj na slici, putničko vozilo 1 skreće ulijevo, a traktor 2 zadržava pravac kretanja. Prvenstvo prolaza ima:",
     "options": {
       "a": "traktor 2 jer ima uključeno žuto rotaciono svijetlo",
       "b": "traktor 2 jer zadržava pravac kretanja",
@@ -7441,7 +7441,7 @@
     "text": "Vozač putničkog vozila u situaciji kao na slici, treba da:",
     "options": {
       "a": "nastavi kretanje u lijevo bez propuštanja teretnog vozila",
-      "b": "nastavi kretanje pravo bez propuštanja teretnog vozila .",
+      "b": "nastavi kretanje pravo bez propuštanja teretnog vozila",
       "c": "se zaustavi ispred raskrsnice i propusti teretno vozilo"
     },
     "correct": "c",
@@ -7786,7 +7786,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici brže kretanje vozila kojim - upravljaš od vozila 1 i 2:",
+    "text": "U situaciji prikazanoj na slici brže kretanje vozila kojim upravljaš od vozila 1 i 2:",
     "options": {
       "a": "je radnja preticanja vozila",
       "b": "je radnja obilaženja vozila",
@@ -7960,7 +7960,7 @@
   },
   {
     "type": "image",
-    "text": "Radnja u kojoj se vozila 1 i 2 kreću suprotnim smjerovima kao - na slici je:",
+    "text": "Radnja u kojoj se vozila 1 i 2 kreću suprotnim smjerovima kao na slici je:",
     "options": {
       "a": "ukrštanje",
       "b": "obilaženje",
@@ -8134,7 +8134,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici, na dijelu kolovoza za - dvosmjerni saobraćaj vozilo 2:",
+    "text": "U situaciji prikazanoj na slici, na dijelu kolovoza za dvosmjerni saobraćaj vozilo 2:",
     "options": {
       "a": "smije da vrši preticanje",
       "b": "smije da vrši preticanje, ako ne ometa vozila iz suprotnog smjera",
@@ -8440,7 +8440,7 @@
     "type": "image",
     "text": "Vozač vozila 2 prilikom skretanja ulijevo u situaciji kao na slici će:",
     "options": {
-      "a": "nastaviti kretanje bez propuštanja vozila koja se kreću . putem na koji on nailazi",
+      "a": "nastaviti kretanje bez propuštanja vozila koja se kreću putem na koji on nailazi",
       "b": "nastaviti kretanje jer ima prednost u odnosu na vozilo 1",
       "c": "zaustaviti vozilo i propustiti sva vozila koja se kreću putem na koji on nailazi"
     },
@@ -8569,7 +8569,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici, putničko vozilo 3 uključiće se - sa parkinga na kolovoz:",
+    "text": "U situaciji prikazanoj na slici, putničko vozilo 3 uključiće se sa parkinga na kolovoz:",
     "options": {
       "a": "nakon propuštanja putničkog vozila 2",
       "b": "bez propuštanja putničkog vozila 2",
@@ -8830,7 +8830,7 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji kao na slici, kad vas pretiče - putničko vozilo 2:",
+    "text": "Kako ćete postupiti u situaciji kao na slici, kad vas pretiče putničko vozilo 2:",
     "options": {
       "a": "povećaću brzinu kretanja",
       "b": "pomjeriću vozilo ka desnoj ivici kolovoza",
@@ -9530,7 +9530,7 @@
     "options": {
       "a": "propisno, jer je uključen lijevi pokazivač pravca",
       "b": "propisno, jer nema znaka za zabranu preticanja",
-      "c": "nepropisno zbog prelaska preko neisprekidane linije ."
+      "c": "nepropisno zbog prelaska preko neisprekidane linije"
     },
     "correct": "c",
     "points": 4,
@@ -9613,10 +9613,10 @@
   },
   {
     "type": "image",
-    "text": "U situaciji na slici, vozim teretno vozilo sa prikolicom i - mimoilazim se sa teretnim vozilom 2, zbog nedovoljne širine kolovoza za bezbjedno mimoilažnje:",
+    "text": "U situaciji na slici, vozim teretno vozilo sa prikolicom i mimoilazim se sa teretnim vozilom 2, zbog nedovoljne širine kolovoza za bezbjedno mimoilažnje:",
     "options": {
-      "a": "treba da se zaustavi teretno vozilo 2 i omogući meni prolaz .",
-      "b": "treba da se zaustavim i omogućim prolazak teretn. vozilu 2 .",
+      "a": "treba da se zaustavi teretno vozilo 2 i omogući meni prolaz",
+      "b": "treba da se zaustavim i omogućim prolazak teretn. vozilu 2",
       "c": "treba da se zaustavimo i dogovorimo o redoslijedu prolaska"
     },
     "correct": "a",
@@ -9699,11 +9699,11 @@
   },
   {
     "type": "image",
-    "text": "Kako ćete postupiti u situaciji kao na slici, kada se vozilo 2 - uključuje sa zemljanog puta na kolovoz:",
+    "text": "Kako ćete postupiti u situaciji kao na slici, kada se vozilo 2 uključuje sa zemljanog puta na kolovoz:",
     "options": {
       "a": "prestrojiću se u lijevu kolovoznu traku, kako ne bih ometao vozača vozila 2 da se uključi na kolovoz",
       "b": "nastaviću kretanje pravo bez propuštanja vozila 2",
-      "c": "zaustaviću se i omogućiti uključenje vozila 2 jer mi dolazi . sa desne strane"
+      "c": "zaustaviću se i omogućiti uključenje vozila 2 jer mi dolazi sa desne strane"
     },
     "correct": "b",
     "points": 4,
@@ -9872,7 +9872,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici na putu za saobraćaj u oba - smjera vozač vozila 1 smije da koristi:",
+    "text": "U situaciji prikazanoj na slici na putu za saobraćaj u oba smjera vozač vozila 1 smije da koristi:",
     "options": {
       "a": "obje kolovozne trake",
       "b": "desnu kolovoznu traku",
@@ -10220,7 +10220,7 @@
   },
   {
     "type": "image",
-    "text": "U situaciji prikazanoj na slici vozila uz desnu ivicu kolovoza - su:",
+    "text": "U situaciji prikazanoj na slici vozila uz desnu ivicu kolovoza su:",
     "options": {
       "a": "nepropisno zaustavljena ili parkirana",
       "b": "propisno zaustavljena ili parkirana",
@@ -10527,7 +10527,7 @@
     "text": "U situaciji prikazanoj na slici, kada pješaci prelaze kolovoz dužni su da:",
     "options": {
       "a": "kolovoz prelaze najkraćim putem",
-      "b": "kolovoz prelaze gdje je najmanje učesnika u saobraćaju .",
+      "b": "kolovoz prelaze gdje je najmanje učesnika u saobraćaju",
       "c": "kolovoz prelaze što sporije"
     },
     "correct": "a",
@@ -10613,7 +10613,7 @@
     "type": "image",
     "text": "U situaciji prikazanoj na slici:",
     "options": {
-      "a": "ne smijem da se zaustavim ili parkiram iza vozila 2 .",
+      "a": "ne smijem da se zaustavim ili parkiram iza vozila 2",
       "b": "smijem da se zaustavim ili parkiram iza vozila 2",
       "c": "smijem da se parkiram pored vozila 2"
     },
@@ -14316,7 +14316,7 @@
     "options": {
       "a": "vozača u čijem se smjeru daje znak da zaustavi vozilo",
       "b": "sve učesnike u saobraćaju da ubrzaju kretanje",
-      "c": "vozača u čijem smjeru se daje ovaj znak da ubrza kretanje vozila ."
+      "c": "vozača u čijem smjeru se daje ovaj znak da ubrza kretanje vozila"
     },
     "correct": "c",
     "points": 2,
@@ -15354,7 +15354,7 @@
     "text": "Kombinovani znak podizanje ruke i upotreba pištaljke, kao na slici, predstavlja:",
     "options": {
       "a": "zabranu prolaza za sve vozače",
-      "b": "slobodan prolaz za vozila koja dolaze samo sa bočne strane .",
+      "b": "slobodan prolaz za vozila koja dolaze samo sa bočne strane",
       "c": "zabranu prolaza za vozila koja dolaze samo sa bočne strane"
     },
     "correct": "a",
