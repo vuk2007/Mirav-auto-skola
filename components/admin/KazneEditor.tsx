@@ -63,6 +63,11 @@ export default function KazneEditor({ putanjaLinka }: { putanjaLinka: string }) 
   const [ucitano, setUcitano] = useState(false);
   const [salje, setSalje] = useState(false);
   const [obavjestenje, setObavjestenje] = useState<{ ok: boolean; tekst: string } | null>(null);
+  // Forma stoji iznad spiska: kad se klikne kazna pri dnu, bila bi van ekrana.
+  const formaKazne = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (uredjujeKaznu) formaKazne.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [uredjujeKaznu]);
   const fajlUnos = useRef<HTMLInputElement>(null);
 
   // ── učitavanje ────────────────────────────────────────────────────────────
@@ -583,8 +588,11 @@ export default function KazneEditor({ putanjaLinka }: { putanjaLinka: string }) 
           </div>
 
           {uredjujeKaznu && (
-            <FormaKazne postojece={biblioteka.kazne} pregledao={biblioteka.pregledao}
-              pocetna={uredjujeKaznu} onSacuvaj={dodajKaznu} onOdustani={() => setUredjujeKaznu(null)} />
+            // Ključ: klik na drugu kaznu dok je forma otvorena mora da učita nju.
+            <div key={uredjujeKaznu.id} ref={formaKazne} className="sm:scroll-mt-48">
+              <FormaKazne postojece={biblioteka.kazne} pregledao={biblioteka.pregledao}
+                pocetna={uredjujeKaznu} onSacuvaj={dodajKaznu} onOdustani={() => setUredjujeKaznu(null)} />
+            </div>
           )}
 
           <div className="panel p-3 sm:p-4">
