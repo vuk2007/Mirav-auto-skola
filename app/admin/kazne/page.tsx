@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import KazneEditor from "@/components/admin/KazneEditor";
-import { sesijaVazi } from "@/lib/adminSesija";
+import { kljucLinka, sesijaVazi } from "@/lib/adminSesija";
 import { KOLACIC_ADMIN } from "@/lib/kazne";
 import Prijava from "@/components/admin/Prijava";
 
@@ -14,6 +14,7 @@ import Prijava from "@/components/admin/Prijava";
  *      stranica i ne „u izradi": 404, kao da je nema.
  *   2. lozinka iz `ADMIN_PASSWORD`, provjerena na serveru (vidi
  *      `app/api/admin/prijava/route.ts`); kolačić sesije je potpisan njome.
+ *      Isto otvara i tajni link (`ulaz/route.ts`), za onoga kome se pošalje.
  *   3. `noindex, nofollow, noarchive` + isto zaglavlje u next.config.mjs.
  *
  * Stranica je `force-dynamic` jer čita kolačić — inače bi Next pokušao da je
@@ -36,5 +37,6 @@ export default async function AdminKaznePage() {
   const imaLozinku = Boolean(process.env.ADMIN_PASSWORD);
 
   if (!prijavljen) return <Prijava imaLozinku={imaLozinku} />;
-  return <KazneEditor />;
+  // Prijavljen znači da lozinka postoji (`sesijaVazi`).
+  return <KazneEditor putanjaLinka={`/admin/kazne/ulaz?kljuc=${kljucLinka(process.env.ADMIN_PASSWORD!)}`} />;
 }

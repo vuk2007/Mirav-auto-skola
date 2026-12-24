@@ -15,7 +15,7 @@ Zakon se mijenja. Kad se promijeni, ovo je postupak — ne treba zvati programer
 1. Uključite editor na Vercelu (dva podešavanja).
 2. Uđete na `mirav.me/admin/kazne` sa lozinkom.
 3. Prođete kroz pitanja i za svako kažete koja kazna mu pripada.
-4. Kliknete **Preuzmi fajlove** i pošaljete ta dva fajla.
+4. Kliknete **Pošalji izmjene**.
 5. Kad je gotovo — isključite editor, uključite prikaz kazni.
 
 Rad se čuva sam, u browseru, poslije svake radnje. Možete zatvoriti prozor i
@@ -38,7 +38,7 @@ Poslije svake izmjene ovih vrijednosti idite na **Deployments** → najnoviji �
 **Redeploy**. Bez toga promjena ne važi — vrijednosti se ugrađuju u sajt kad se
 pravi, ne kad se otvara.
 
-> **Lozinku ne dijelite i ne šaljite porukom.** Ko je ima, može mijenjati kazne.
+> **Lozinku ne dijelite.** Kome treba pristup, pošaljite mu link (korak 2).
 
 ---
 
@@ -50,6 +50,11 @@ Ako dobijete stranicu „404" — `NEXT_PUBLIC_ADMIN_ENABLED` nije `true`, ili
 poslije izmjene nije urađen Redeploy.
 
 Prijava traje osam sati. Poslije toga se ponovo traži lozinka.
+
+**Pristup bez lozinke:** kad ste prijavljeni, kliknite **„Kopiraj link"** i
+pošaljite ga osobi koja treba da mijenja kazne. Ko ima link, ulazi bez lozinke, a
+kad prijava istekne, otvori ga ponovo. Ako link dođe do pogrešne osobe,
+promijenite `ADMIN_PASSWORD` i uradite Redeploy — svi stari linkovi prestaju da važe.
 
 **Prvi put:** otvorite karticu **Kazne** i gore upišite svoje ime. Ono se
 automatski upisuje uz svaku kaznu koju potvrdite, pa se kasnije zna ko je šta
@@ -130,9 +135,13 @@ Gore desno piše **„sačuvano u 14:32"**. To znači da je rad zapamćen u ovom
 browseru, na ovom računaru.
 
 > **To nije dovoljno.** Brisanje istorije pregledanja ili drugi računar znače
-> izgubljen rad. Zato na kraju svakog sjedanja kliknite **„Preuzmi fajlove"**.
+> izgubljen rad. Zato na kraju svakog sjedanja kliknite **„Pošalji izmjene"**.
 
-Skinuće se dva fajla:
+Šalje se samo ono što ste promijenili, a broj izmjena piše na dugmetu. Na sajt
+idu **tek kad ih pregleda i objavi** osoba koja ga održava.
+
+**Rezervni način:** ako slanje ne uspije, kliknite **„Preuzmi fajlove"**. Skinuće
+se dva fajla:
 
 - `kazne.json` — spisak kazni,
 - `pitanje-kazna.json` — koje pitanje ima koju kaznu.
@@ -177,7 +186,7 @@ Isti postupak, samo kraći:
 1. Uključite editor (korak 1) i uđite (korak 2).
 2. Kartica **Kazne** → nađite kaznu → kliknite je → ispravite iznos → **Potvrdi**.
    Time se mijenjaju **sva pitanja** koja je koriste.
-3. **Preuzmi fajlove** i pošaljite ih.
+3. **Pošalji izmjene**.
 4. Isključite editor.
 
 Pitanja ne treba ponovo prolaziti — veza pitanje → kazna ostaje.

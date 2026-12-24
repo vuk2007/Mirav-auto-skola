@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lozinkaTacna, napraviSesiju, sesijaVazi } from "@/lib/adminSesija";
+import { kljucLinka, kljucLinkaTacan, lozinkaTacna, napraviSesiju, sesijaVazi } from "@/lib/adminSesija";
 
 const SAD = Date.UTC(2026, 11, 24, 10);
 const OSAM_SATI = 8 * 60 * 60;
@@ -26,6 +26,17 @@ describe("sesija editora kazni", () => {
     const k = napraviSesiju("stara", SAD, OSAM_SATI);
     expect(sesijaVazi(k, "nova", SAD)).toBe(false);
     expect(sesijaVazi(k, undefined, SAD)).toBe(false);
+  });
+
+  it("tajni link važi samo za lozinku iz koje je napravljen", () => {
+    const k = kljucLinka("tajna");
+    expect(k).not.toContain("tajna");
+    expect(kljucLinkaTacan(k, "tajna")).toBe(true);
+    expect(kljucLinkaTacan(k, "nova")).toBe(false);
+    expect(kljucLinkaTacan("", "tajna")).toBe(false);
+    expect(kljucLinkaTacan(kljucLinka(""), "")).toBe(false);
+    // Ključ linka nije ni kolačić ni lozinka.
+    expect(sesijaVazi(k, "tajna", SAD)).toBe(false);
   });
 
   it("lozinka", () => {

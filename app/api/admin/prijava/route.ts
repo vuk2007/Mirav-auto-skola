@@ -14,14 +14,11 @@
 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { lozinkaTacna, napraviSesiju } from "@/lib/adminSesija";
+import { TRAJANJE_SESIJE_S, lozinkaTacna, napraviSesiju } from "@/lib/adminSesija";
 import { KOLACIC_ADMIN } from "@/lib/kazne";
 import { napraviOgranicenje } from "@/lib/prijava";
 
 export const dynamic = "force-dynamic";
-
-/** Osam sati je jedan radni dan; duže nema potrebe. */
-const TRAJANJE_S = 8 * 60 * 60;
 
 /** Ista brava kao na stranici — bez nje bi ruta izdavala kolačić i kad je editor ugašen. */
 const UKLJUCEN = process.env.NEXT_PUBLIC_ADMIN_ENABLED === "true";
@@ -67,12 +64,12 @@ export async function POST(request: Request) {
   }
 
   const jar = await cookies();
-  jar.set(KOLACIC_ADMIN, napraviSesiju(ocekivana, sad, TRAJANJE_S), {
+  jar.set(KOLACIC_ADMIN, napraviSesiju(ocekivana, sad, TRAJANJE_SESIJE_S), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: TRAJANJE_S,
+    maxAge: TRAJANJE_SESIJE_S,
   });
   return NextResponse.json({ ok: true });
 }

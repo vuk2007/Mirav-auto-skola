@@ -87,7 +87,7 @@ export function procitajPrijavu(telo: unknown): Prijava | null {
 }
 
 /** Kod-blok čija je ograda duža od svakog niza kosih navodnika u tekstu, pa ga tekst ne može zatvoriti. */
-function blok(tekst: string): string {
+export function blok(tekst: string): string {
   const najduzi = Math.max(0, ...(tekst.match(/`+/g) ?? []).map((n) => n.length));
   const ograda = "`".repeat(Math.max(3, najduzi + 1));
   return `${ograda}text\n${tekst}\n${ograda}`;

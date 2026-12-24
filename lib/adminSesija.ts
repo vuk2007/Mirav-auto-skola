@@ -10,6 +10,10 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 const OZNAKA = "mirav-admin-sesija:v1";
+const OZNAKA_LINKA = "mirav-admin-link:v1";
+
+/** Osam sati je jedan radni dan; duže nema potrebe. */
+export const TRAJANJE_SESIJE_S = 8 * 60 * 60;
 
 function potpis(lozinka: string, rok: number): string {
   return createHmac("sha256", `${OZNAKA}:${lozinka}`).update(String(rok)).digest("base64url");
@@ -24,6 +28,18 @@ function isto(a: string, b: string): boolean {
 
 export function lozinkaTacna(unesena: string, ocekivana: string): boolean {
   return ocekivana.length > 0 && isto(unesena, ocekivana);
+}
+
+/**
+ * Ključ tajnog linka za editor. Izveden iz lozinke, pa se nigdje ne čuva, a
+ * iz njega se lozinka ne može dobiti; promjena lozinke poništava stare linkove.
+ */
+export function kljucLinka(lozinka: string): string {
+  return createHmac("sha256", `${OZNAKA_LINKA}:${lozinka}`).update("editor-kazni").digest("base64url");
+}
+
+export function kljucLinkaTacan(unesen: string, lozinka: string): boolean {
+  return lozinka.length > 0 && isto(unesen, kljucLinka(lozinka));
 }
 
 /** Vrijednost kolačića koja važi do `sadMs + trajanjeS`. */

@@ -642,6 +642,14 @@ programer: **[`docs/kazne-azuriranje.md`](docs/kazne-azuriranje.md)**.
 npm run gen:kazne                 # data/javno/ (radi se i sam pri buildu)
 ```
 
+**Tajni link.** Prijavljen korisnik dugmetom „Kopiraj link" dobija adresu
+`/admin/kazne/ulaz?kljuc=…`, koja otvara editor bez lozinke. Ključ se izvodi iz
+`ADMIN_PASSWORD`, pa promjena lozinke poništava sve podijeljene linkove.
+
+**Slanje.** „Pošalji izmjene" pravi Issue u repou iz `GITHUB_PRIJAVE_REPO`
+(`app/api/admin/izmjene/route.ts`), sa spiskom „prije → poslije" i podacima za
+unos. Izmjena ne ide na sajt dok se ne pregleda i ne unese u `data/`.
+
 Kolačić prijave je potpisan lozinkom i važi osam sati; promjena `ADMIN_PASSWORD`
 poništava sve prijave. Pogrešnih lozinki može biti deset u petnaest minuta po adresi.
 

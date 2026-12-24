@@ -14,6 +14,7 @@ import {
   type PitanjeKazna,
   type VezaPitanjeKazna,
 } from "@/lib/kazne";
+import { brojIzmjena, nadjiIzmjene } from "@/lib/kazneIzmjene";
 import { loadQuestions } from "@/lib/questions";
 import { OPTION_KEYS, type Question } from "@/lib/types";
 import FormaKazne from "./FormaKazne";
@@ -39,13 +40,12 @@ interface Sacuvano {
  * Editor kazni — instruktorka prolazi kroz sva pitanja i za svako kaže koja
  * kazna mu pripada.
  *
- * Sve se dešava u browseru; ništa se ne šalje na server. Rad se čuva u
- * `localStorage` poslije svake radnje, a gotovo stanje se preuzima kao dva
- * JSON fajla koja se commit-uju u repo. Razlog je što je ovo statički sajt bez
- * baze — a i tako je rad vidljiv u istoriji izmjena, umjesto da tiho živi
- * negdje na serveru.
+ * Rad se čuva u `localStorage` poslije svake radnje. Gotove izmjene se šalju
+ * dugmetom „Pošalji izmjene" (Issue u privatnom repou, `api/admin/izmjene`) ili
+ * se preuzmu kao dva JSON fajla; na sajt idu tek kad se pregledaju i unesu u
+ * repo — ovo je statički sajt bez baze, i tako je svaka izmjena u istoriji.
  */
-export default function KazneEditor() {
+export default function KazneEditor({ putanjaLinka }: { putanjaLinka: string }) {
   const [pitanja, setPitanja] = useState<Question[] | null>(null);
   const [biblioteka, setBiblioteka] = useState<BibliotekaKazni>(
     () => pocetnaBiblioteka as BibliotekaKazni,
@@ -61,6 +61,8 @@ export default function KazneEditor() {
   const [sacuvanoU, setSacuvanoU] = useState<string | null>(null);
   const [nepreuzeto, setNepreuzeto] = useState(false);
   const [ucitano, setUcitano] = useState(false);
+  const [salje, setSalje] = useState(false);
+  const [obavjestenje, setObavjestenje] = useState<{ ok: boolean; tekst: string } | null>(null);
   const fajlUnos = useRef<HTMLInputElement>(null);
 
   // ── učitavanje ────────────────────────────────────────────────────────────
@@ -217,6 +219,57 @@ export default function KazneEditor() {
   // ── preuzimanje i učitavanje ──────────────────────────────────────────────
   const upozorenja = useMemo(() => izracunajUpozorenja(biblioteka, veza), [biblioteka, veza]);
 
+  const izmjene = useMemo(
+    () => nadjiIzmjene(pocetnaBiblioteka as BibliotekaKazni, pocetnaVeza as VezaPitanjeKazna, biblioteka, veza),
+    [biblioteka, veza],
+  );
+  const nIzmjena = brojIzmjena(izmjene);
+
+  async function posalji() {
+    setSalje(true);
+    setObavjestenje(null);
+    try {
+      const r = await fetch("/api/admin/izmjene", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(izmjene),
+      });
+      const o = (await r.json().catch(() => ({}))) as { greska?: string };
+      if (r.ok) setNepreuzeto(false);
+      setObavjestenje(
+        r.ok
+          ? { ok: true, tekst: "Izmjene su poslate. Na sajtu će biti kad se pregledaju i objave." }
+          : { ok: false, tekst: o.greska ?? "Slanje nije uspjelo." },
+      );
+    } catch {
+      setObavjestenje({ ok: false, tekst: "Server nije dostupan. Izmjene su sačuvane u ovom browseru." });
+    } finally {
+      setSalje(false);
+    }
+  }
+
+  /** Vrati sve na ono što je na sajtu — npr. kad su ranije izmjene već objavljene. */
+  function odbaci() {
+    if (!window.confirm("Odbaciti sve izmjene u ovom browseru i vratiti stanje sa sajta?")) return;
+    window.localStorage.removeItem(KLJUC);
+    setBiblioteka(pocetnaBiblioteka as BibliotekaKazni);
+    setVeza(pocetnaVeza as VezaPitanjeKazna);
+    setUredjujeKaznu(null);
+    setSacuvanoU(null);
+    setNepreuzeto(false);
+    setObavjestenje(null);
+  }
+
+  async function kopirajLink() {
+    const link = window.location.origin + putanjaLinka;
+    try {
+      await navigator.clipboard.writeText(link);
+      setObavjestenje({ ok: true, tekst: "Link je kopiran. Ko ga ima, ulazi u editor bez lozinke." });
+    } catch {
+      window.prompt("Kopirajte link:", link);
+    }
+  }
+
   function skini(ime: string, sadrzaj: unknown) {
     const blob = new Blob([JSON.stringify(sadrzaj, null, 2) + "\n"], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -266,7 +319,7 @@ export default function KazneEditor() {
   return (
     <main className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-5">
       {/* ── traka: napredak, čuvanje, fajlovi ───────────────────────────── */}
-      <header className="panel sticky top-0 z-20 mb-4 p-3 sm:p-4">
+      <header className="panel z-20 mb-4 bg-surface! p-3 sm:sticky sm:top-0 sm:p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 className="text-lg font-bold">Kazne — unos</h1>
           <span className="font-display text-sm font-bold">
@@ -295,7 +348,19 @@ export default function KazneEditor() {
               {t === "pregled" ? "Pregled" : t === "pitanja" ? "Pitanja" : "Kazne"}
             </button>
           ))}
-          <button type="button" onClick={preuzmi} className={`${dugme} ml-auto border-blue bg-blue text-white`}>
+          <button type="button" onClick={() => void posalji()} disabled={salje || nIzmjena === 0}
+            className={`${dugme} ml-auto border-blue bg-blue text-white disabled:opacity-40`}>
+            {salje ? "Slanje…" : `Pošalji izmjene (${nIzmjena})`}
+          </button>
+          {nIzmjena > 0 && (
+            <button type="button" onClick={odbaci} className={`${dugme} border-line`}>
+              Odbaci izmjene
+            </button>
+          )}
+          <button type="button" onClick={() => void kopirajLink()} className={`${dugme} border-line`}>
+            Kopiraj link
+          </button>
+          <button type="button" onClick={preuzmi} className={`${dugme} border-line`}>
             Preuzmi fajlove
           </button>
           <button type="button" onClick={() => fajlUnos.current?.click()} className={`${dugme} border-line`}>
@@ -304,6 +369,12 @@ export default function KazneEditor() {
           <input ref={fajlUnos} type="file" accept=".json" multiple hidden
             onChange={(e) => void ucitaj(e.target.files)} />
         </div>
+
+        {obavjestenje && (
+          <p role="status" className={`mt-2 text-sm font-semibold ${obavjestenje.ok ? "text-green" : "text-red"}`}>
+            {obavjestenje.tekst}
+          </p>
+        )}
 
         {upozorenja.length > 0 && (
           <details className="mt-2 text-sm">
