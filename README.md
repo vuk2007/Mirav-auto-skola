@@ -424,10 +424,15 @@ scripts/
 
 ### Pamćenje
 
-`lib/storage.ts` pamti jezik, najbolji rezultat simulacije i nastavak vježbe (kategorija,
+`lib/storage.ts` pamti jezik, najbolji rezultat simulacije, sve simulacije i nastavak vježbe (kategorija,
 **redoslijed pitanja** i indeks — bez sačuvanog redoslijeda „nastavi" bi vratio isti broj,
 ali drugo pitanje). Sve je u `try/catch`: ako je skladište blokirano (Safari „Prevent
 cross-site tracking", privatni prozor), kviz radi normalno, samo bez pamćenja.
+
+**Prosjek simulacija** (`lib/prosjekIspita.ts`, `components/MojeSimulacije.tsx`) stoji na
+početnoj i na rezultatu: prosjek bodova i broj položenih iz posljednjih pet simulacija, da
+instruktor može da procijeni da li je kandidat spreman. Simulacija sa manje od 20 odgovora se
+ne računa. Podaci su samo na uređaju kandidata — sajt nema naloge ni bazu.
 
 ### Tajmer
 

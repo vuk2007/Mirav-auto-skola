@@ -55,7 +55,7 @@ interface GameCanvasProps {
   /**
    * Klik pokazivača dok je upaljen.
    *
-   * Samo tamo gdje je tražen — putovanje i ruta. Ispitni ekrani i smjena ga
+   * Samo tamo gdje je tražen — putovanje i ruta. Ispitni ekrani ga
    * nemaju, da se tamo ništa ne promijeni.
    */
   zvukPokazivaca?: boolean;

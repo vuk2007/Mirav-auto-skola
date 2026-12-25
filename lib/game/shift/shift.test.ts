@@ -4,14 +4,11 @@ import { MAX_SCENARIO_SECONDS, type Level } from "../sim/config";
 import { TEMPLATES } from "../sim/intersection";
 import type { Scenario } from "../sim/types";
 import {
-  CLEAN_TO_LEVEL_UP,
   generateChain,
   generateSegment,
   HIGHWAY_TEMPLATE,
-  nextLevel,
   SEGMENT_TEMPLATES,
 } from "./generate";
-import { applySegment, averageReaction, LIVES, startShift } from "./session";
 
 const NIVOI: Level[] = [1, 2, 3, 4, 5];
 
@@ -72,7 +69,7 @@ describe("generisanje segmenata", { timeout: 60000 }, () => {
 
 // ── Autoput u lancu ─────────────────────────────────────────────────────────
 
-describe("autoput u smjeni", { timeout: 60000 }, () => {
+describe("autoput u lancu", { timeout: 60000 }, () => {
   const dionice = (nivo: Level, koliko = 300) =>
     generateChain(99, nivo, koliko).filter((s) => s.intersection === HIGHWAY_TEMPLATE);
 
@@ -133,24 +130,9 @@ describe("autoput u smjeni", { timeout: 60000 }, () => {
         .filter((s) => s.intersection !== HIGHWAY_TEMPLATE)
         .slice(0, 20),
     );
-    // Dva puta duže bi razbilo ritam smjene; ovoliko je promjena tempa.
+    // Dva puta duže bi razbilo ritam lanca; ovoliko je promjena tempa.
     expect(ap).toBeLessThan(raskrsnice * 2);
   }, 120000);
-});
-
-// ── Prilagođavanje ──────────────────────────────────────────────────────────
-
-describe("prilagođavanje težine", { timeout: 60000 }, () => {
-  it("tri čista segmenta dižu nivo, izgubljen život ga spušta", () => {
-    expect(nextLevel(2, CLEAN_TO_LEVEL_UP, false)).toBe(3);
-    expect(nextLevel(2, 2, false)).toBe(2);
-    expect(nextLevel(2, 5, true)).toBe(1);
-  });
-
-  it("nikad ispod jedan i nikad iznad pet", () => {
-    expect(nextLevel(1, 0, true)).toBe(1);
-    expect(nextLevel(5, CLEAN_TO_LEVEL_UP, false)).toBe(5);
-  });
 });
 
 // ── Fuzz: svaki generisani segment mora biti rješiv ─────────────────────────
@@ -178,7 +160,7 @@ describe("fuzz — savršen vozač prolazi sve", { timeout: 60000 }, () => {
 
 // ── Determinizam lanca ──────────────────────────────────────────────────────
 
-describe("determinizam smjene", { timeout: 60000 }, () => {
+describe("determinizam lanca", { timeout: 60000 }, () => {
   it("isti lanac i sjeme daju identičnu istoriju", () => {
     const otisak = () =>
       generateChain(42, 4, 10)
@@ -190,68 +172,5 @@ describe("determinizam smjene", { timeout: 60000 }, () => {
         })
         .join("|");
     expect(otisak()).toBe(otisak());
-  });
-});
-
-// ── Tok smjene ──────────────────────────────────────────────────────────────
-
-describe("smjena", { timeout: 60000 }, () => {
-  const svijet = (violations: { type: string; severity: string }[], reakcije: number[] = []) =>
-    ({
-      violations: violations.map((v) => ({ ...v, t: 1, details: "", penaltyRef: null })),
-      reaction: reakcije.map((r) => ({ at: 0, kind: "npcRunsStop", brakedAt: r })),
-    }) as unknown as Parameters<typeof applySegment>[1];
-
-  it("počinje sa tri života i na prvom nivou", () => {
-    const s = startShift(1);
-    expect(s.lives).toBe(LIVES);
-    expect(s.level).toBe(1);
-    expect(s.over).toBe(false);
-  });
-
-  it("čist segment ne uzima život i produžava niz", () => {
-    const s = applySegment(startShift(1), svijet([]));
-    expect(s.lives).toBe(LIVES);
-    expect(s.cleanStreak).toBe(1);
-    expect(s.segments).toBe(1);
-  });
-
-  it("blaga greška se broji, ali život ne uzima", () => {
-    const s = applySegment(startShift(1), svijet([{ type: "indicatorLeftOn", severity: "minor" }]));
-    expect(s.lives).toBe(LIVES);
-    expect(s.violations.indicatorLeftOn).toBe(1);
-    // Vožnja je i dalje ispravna, pa niz ne puca.
-    expect(s.cleanStreak).toBe(1);
-  });
-
-  it("prekršaj koji obara vožnju uzima jedan život i spušta nivo", () => {
-    let s = startShift(1);
-    s = { ...s, level: 3 };
-    s = applySegment(s, svijet([{ type: "rightOfWay", severity: "fail" }]));
-    expect(s.lives).toBe(LIVES - 1);
-    expect(s.level).toBe(2);
-    expect(s.cleanStreak).toBe(0);
-    expect(s.over).toBe(false);
-  });
-
-  it("sudar je kraj smjene, bez obzira na preostale živote", () => {
-    const s = applySegment(startShift(1), svijet([{ type: "collision", severity: "fail" }]));
-    expect(s.lives).toBe(0);
-    expect(s.over).toBe(true);
-  });
-
-  it("tri čista segmenta dižu nivo", () => {
-    let s = startShift(1);
-    for (let i = 0; i < 3; i++) s = applySegment(s, svijet([]));
-    expect(s.level).toBe(2);
-    expect(s.bestStreak).toBe(3);
-  });
-
-  it("prosječno vrijeme reakcije se računa samo od izmjerenih", () => {
-    let s = startShift(1);
-    s = applySegment(s, svijet([], [0.8]));
-    s = applySegment(s, svijet([], [1.2]));
-    expect(averageReaction(s)).toBeCloseTo(1.0, 6);
-    expect(averageReaction(startShift(1))).toBeNull();
   });
 });

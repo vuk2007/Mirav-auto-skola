@@ -110,24 +110,6 @@ await page.getByRole("button", { name: /Isključi zvuk/ }).first().click();
 await page.waitForTimeout(600);
 izvj.poslijeUtisavanja = await stanjeKonteksta(page);
 
-// Smjena je dobila isti prekidač — motor tamo svira jednako neprekidno.
-await page.goto(URL, { waitUntil: "networkidle" });
-await page.waitForTimeout(400);
-for (let i = 0; i < 4; i++) {
-  await page
-    .getByRole("button", { name: /Počni smjenu/ })
-    .first()
-    .click()
-    .catch(() => {});
-  if (await page.getByRole("button", { name: /^Gas$/ }).count()) break;
-  await page.waitForTimeout(400);
-}
-izvj.smjenaImaPrekidac = (await page.getByRole("button", { name: /Isključi zvuk/ }).count()) === 1;
-await page.getByRole("button", { name: /Isključi zvuk/ }).first().click();
-await page.waitForTimeout(300);
-izvj.smjenaPrekidacRadi =
-  (await page.getByRole("button", { name: /Uključi zvuk/ }).count()) === 1;
-
 izvj.greske = greske;
 console.log(JSON.stringify(izvj, null, 2));
 await browser.close();

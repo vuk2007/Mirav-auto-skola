@@ -29,7 +29,7 @@ export interface Pedals {
   /**
    * Ugasi samo pokazivač, a pedale ostavi kako jesu.
    *
-   * Za prelaz između segmenata u smjeni: nova raskrsnica počinje bez žmigavca,
+   * Za prelaz između raskrsnica u putovanju: nova raskrsnica počinje bez žmigavca,
    * ali igrač koji DRŽI gas ne smije da ga izgubi — otpuštanje bi mu ga uzelo,
    * a novi pritisak ne stiže jer taster nikad nije ni pušten.
    */

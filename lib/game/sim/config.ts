@@ -348,7 +348,7 @@ export const HORN_AT = 0.5;
  */
 export const RING_SPLITTER = 3;
 
-/** Pola vidnog polja u beskonačnom modu [m] — kamera prati, pa je uže. */
+/** Pola vidnog polja na raskrsnici u putovanju [m] — kamera prati, pa je uže. */
 export const SHIFT_VIEW_HALF = 34;
 
 // ── Autoput ─────────────────────────────────────────────────────────────────

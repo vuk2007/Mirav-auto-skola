@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Dict } from "@/lib/i18n";
 
 /**
- * Mala dugmad koja se ponavljaju na svim ekranima igre (situacija, smjena,
+ * Mala dugmad koja se ponavljaju na svim ekranima igre (situacija,
  * putovanje, ruta, grad): povratak i zvuk. Jedno mjesto, isti izgled.
  */
 

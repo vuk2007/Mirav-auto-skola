@@ -212,7 +212,7 @@ export default function TripScreen({ onExit }: { onExit: () => void }) {
     }
     setZabiljezeno((prije) => [...new Set([...prije, ...prekrsaji.map((v) => v.type)])]);
 
-    // Namjerno NIJE `release()` dok se vožnja nastavlja — isto kao u smjeni:
+    // Namjerno NIJE `release()` dok se vožnja nastavlja:
     // ko drži gas kroz grad mora da ga zadrži i u sljedećoj raskrsnici.
     // Otpuštanje bi mu ga uzelo, a novi pritisak ne stiže jer taster nikad
     // nije ni pušten. Provjera u pregledaču je upravo na ovo i naletjela.

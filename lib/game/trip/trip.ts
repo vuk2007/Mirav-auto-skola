@@ -1,7 +1,7 @@
 /**
  * Tok putovanja kroz Crnu Goru.
  *
- * Čista logika, bez Reacta i bez crtanja — kao i `shift/session.ts`. Ovdje
+ * Čista logika, bez Reacta i bez crtanja. Ovdje
  * stoji sve što se ne smije provjeravati klikanjem: koji su pravci ponuđeni,
  * šta se dešava na kraju puta, koje se znamenitosti računaju kao viđene i koje
  * sjeme dobija koja dionica.

@@ -74,8 +74,7 @@ export function taskTextFor(intent: Intent, t: Dict, exitCount = 4, taskKey?: st
  * samo kao segmenti, a na petom ih nema — tada polaznik mora sam da zna gdje
  * se šta traži.
  *
- * Stoji ovdje, a ne u svakom ekranu ponaosob, jer je to jedna skala: scenario
- * i smjena moraju da je čitaju isto.
+ * Stoji ovdje, a ne u svakom ekranu ponaosob, jer je to jedna skala.
  */
 export function zonesForLevel(
   level: Level,

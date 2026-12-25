@@ -83,6 +83,12 @@ export interface Dict {
   metaPass: string;
   examLimitationNote: string;
   bestResult: string;
+  simsTitle: string;
+  simsAverage: string;
+  simsTotal: string;
+  simsLast: string;
+  /** `{n}` simulacija, `{pass}` od `{max}` bodova. */
+  simsNote: string;
 
   // Simulator raskrsnica
   simTitle: string;
@@ -423,20 +429,6 @@ export interface Dict {
   tripRoadMagistrala: string;
   tripRoadRegionalni: string;
   tripRoadPlaninski: string;
-  shiftTitle: string;
-  shiftDesc: string;
-  shiftStart: string;
-  shiftLives: string;
-  shiftLevel: string;
-  shiftSegments: string;
-  shiftStreak: string;
-  shiftOver: string;
-  shiftBest: string;
-  shiftAgain: string;
-  shiftSkip: string;
-  shiftLostLife: string;
-  shiftNoReaction: string;
-  shiftBack: string;
   gameSoundOn: string;
   gameSoundOff: string;
   gameTimelineTitle: string;
@@ -639,6 +631,12 @@ const me: Dict = {
   examLimitationNote:
     "Napomena: naša baza sadrži samo pitanja sa jednim tačnim odgovorom.",
   bestResult: "Najbolji rezultat",
+  simsTitle: "Moje simulacije",
+  simsAverage: "Prosjek",
+  simsTotal: "Ukupno simulacija",
+  simsLast: "Posljednje simulacije",
+  simsNote:
+    "Prosjek je iz posljednjih {n} simulacija. Za prolaz treba najmanje {pass} od {max} bodova. Pamti se samo na ovom uređaju.",
 
   simTitle: "Simulator raskrsnica",
   simDesc:
@@ -1005,21 +1003,6 @@ const me: Dict = {
   tripRoadMagistrala: "magistrala",
   tripRoadRegionalni: "regionalni put",
   tripRoadPlaninski: "planinski put",
-  shiftTitle: "Smjena",
-  shiftDesc:
-    "Raskrsnica za raskrsnicom, bez kraja, a od drugog nivoa i pokoja dionica autoputa. Tri života; težina raste dok vozite čisto i spušta se kad pogriješite.",
-  shiftStart: "Počni smjenu",
-  shiftLives: "Životi",
-  shiftLevel: "Nivo",
-  shiftSegments: "Raskrsnica",
-  shiftStreak: "Najduži niz",
-  shiftOver: "Smjena je gotova",
-  shiftBest: "Najbolje",
-  shiftAgain: "Nova smjena",
-  shiftSkip: "Dalje",
-  shiftLostLife: "Izgubili ste jedan život",
-  shiftNoReaction: "nije bilo mjerenja",
-  shiftBack: "Izlaz iz smjene",
   gameSoundOn: "Isključi zvuk",
   gameSoundOff: "Uključi zvuk",
   gameTimelineTitle: "Pokazivač duž putanje",
@@ -1212,6 +1195,12 @@ const en: Dict = {
   examLimitationNote:
     "Note: our question bank contains only single-answer questions.",
   bestResult: "Best result",
+  simsTitle: "My mock exams",
+  simsAverage: "Average",
+  simsTotal: "Mock exams taken",
+  simsLast: "Latest mock exams",
+  simsNote:
+    "The average covers the last {n} mock exams. You need at least {pass} of {max} points to pass. Saved on this device only.",
 
   simTitle: "Intersection simulator",
   simDesc:
@@ -1575,21 +1564,6 @@ const en: Dict = {
   tripRoadMagistrala: "main road",
   tripRoadRegionalni: "regional road",
   tripRoadPlaninski: "mountain road",
-  shiftTitle: "Shift",
-  shiftDesc:
-    "One intersection after another, with no end, and from level two the odd stretch of motorway. Three lives; the difficulty rises while you drive clean and drops when you slip.",
-  shiftStart: "Start the shift",
-  shiftLives: "Lives",
-  shiftLevel: "Level",
-  shiftSegments: "Intersections",
-  shiftStreak: "Longest run",
-  shiftOver: "The shift is over",
-  shiftBest: "Best",
-  shiftAgain: "New shift",
-  shiftSkip: "Carry on",
-  shiftLostLife: "You lost a life",
-  shiftNoReaction: "nothing measured",
-  shiftBack: "Leave the shift",
   gameSoundOn: "Mute",
   gameSoundOff: "Unmute",
   gameTimelineTitle: "Indicator along the path",
@@ -1782,6 +1756,12 @@ const sq: Dict = {
   examLimitationNote:
     "Shënim: baza jonë përmban vetëm pyetje me një përgjigje të saktë.",
   bestResult: "Rezultati më i mirë",
+  simsTitle: "Simulimet e mia",
+  simsAverage: "Mesatarja",
+  simsTotal: "Simulime gjithsej",
+  simsLast: "Simulimet e fundit",
+  simsNote:
+    "Mesatarja llogaritet nga {n} simulimet e fundit. Për të kaluar duhen të paktën {pass} nga {max} pikë. Ruhet vetëm në këtë pajisje.",
 
   simTitle: "Simulator i kryqëzimeve",
   simDesc:
@@ -2150,21 +2130,6 @@ const sq: Dict = {
   tripRoadMagistrala: "rrugë magjistrale",
   tripRoadRegionalni: "rrugë rajonale",
   tripRoadPlaninski: "rrugë malore",
-  shiftTitle: "Turni",
-  shiftDesc:
-    "Kryqëzim pas kryqëzimi, pa fund, dhe nga niveli i dytë edhe ndonjë segment autostrade. Tri jetë; vështirësia rritet ndërsa ngisni pastër dhe bie kur gabon.",
-  shiftStart: "Fillo turnin",
-  shiftLives: "Jetët",
-  shiftLevel: "Niveli",
-  shiftSegments: "Kryqëzime",
-  shiftStreak: "Seria më e gjatë",
-  shiftOver: "Turni mbaroi",
-  shiftBest: "Më i miri",
-  shiftAgain: "Turn i ri",
-  shiftSkip: "Vazhdo",
-  shiftLostLife: "Humbët një jetë",
-  shiftNoReaction: "pa matje",
-  shiftBack: "Dil nga turni",
   gameSoundOn: "Fik zërin",
   gameSoundOff: "Ndiz zërin",
   gameTimelineTitle: "Treguesi përgjatë trajektores",
@@ -2359,6 +2324,12 @@ const ru: Dict = {
   examLimitationNote:
     "Примечание: наша база содержит только вопросы с одним правильным ответом.",
   bestResult: "Лучший результат",
+  simsTitle: "Мои пробные экзамены",
+  simsAverage: "Средний балл",
+  simsTotal: "Всего попыток",
+  simsLast: "Последние попытки",
+  simsNote:
+    "Средний балл считается по последним {n} попыткам. Для сдачи нужно не менее {pass} из {max} баллов. Хранится только на этом устройстве.",
 
   simTitle: "Симулятор перекрёстков",
   simDesc:
@@ -2727,21 +2698,6 @@ const ru: Dict = {
   tripRoadMagistrala: "магистраль",
   tripRoadRegionalni: "региональная дорога",
   tripRoadPlaninski: "горная дорога",
-  shiftTitle: "Смена",
-  shiftDesc:
-    "Перекрёсток за перекрёстком, без конца, а со второго уровня и участки автомагистрали. Три жизни; сложность растёт, пока едете чисто, и падает при ошибке.",
-  shiftStart: "Начать смену",
-  shiftLives: "Жизни",
-  shiftLevel: "Уровень",
-  shiftSegments: "Перекрёстков",
-  shiftStreak: "Лучшая серия",
-  shiftOver: "Смена окончена",
-  shiftBest: "Лучший результат",
-  shiftAgain: "Новая смена",
-  shiftSkip: "Дальше",
-  shiftLostLife: "Вы потеряли жизнь",
-  shiftNoReaction: "измерений не было",
-  shiftBack: "Выйти из смены",
   gameSoundOn: "Выключить звук",
   gameSoundOff: "Включить звук",
   gameTimelineTitle: "Указатель вдоль траектории",
@@ -2936,6 +2892,12 @@ const tr: Dict = {
   examLimitationNote:
     "Not: Soru bankamızda yalnızca tek doğru cevaplı sorular var.",
   bestResult: "En iyi sonuç",
+  simsTitle: "Deneme sınavlarım",
+  simsAverage: "Ortalama",
+  simsTotal: "Toplam deneme",
+  simsLast: "Son denemeler",
+  simsNote:
+    "Ortalama son {n} denemeden hesaplanır. Geçmek için {max} puandan en az {pass} gerekir. Yalnızca bu cihazda saklanır.",
 
   simTitle: "Kavşak simülatörü",
   simDesc:
@@ -3299,21 +3261,6 @@ const tr: Dict = {
   tripRoadMagistrala: "ana yol",
   tripRoadRegionalni: "bölgesel yol",
   tripRoadPlaninski: "dağ yolu",
-  shiftTitle: "Vardiya",
-  shiftDesc:
-    "Sonu olmayan, birbiri ardına kavşaklar; ikinci seviyeden itibaren arada otoyol kesimleri. Üç can; temiz sürdükçe zorluk artar, hata yaptıkça düşer.",
-  shiftStart: "Vardiyaya başla",
-  shiftLives: "Can",
-  shiftLevel: "Seviye",
-  shiftSegments: "Kavşaklar",
-  shiftStreak: "En uzun seri",
-  shiftOver: "Vardiya bitti",
-  shiftBest: "En iyi",
-  shiftAgain: "Yeni vardiya",
-  shiftSkip: "Devam et",
-  shiftLostLife: "Bir can kaybettiniz",
-  shiftNoReaction: "ölçüm yok",
-  shiftBack: "Vardiyadan çık",
   gameSoundOn: "Sesi kapat",
   gameSoundOff: "Sesi aç",
   gameTimelineTitle: "Yol boyunca sinyal",

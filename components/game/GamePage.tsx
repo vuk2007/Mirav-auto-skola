@@ -1,6 +1,6 @@
 "use client";
 
-import { Map as MapIcon, Repeat, Route, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, Route, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
@@ -14,7 +14,6 @@ import { SCENARIOS, scenarioById } from "@/lib/game/scenarios";
 import { loadGameProgress, saveGameAttempt, type GameProgressMap } from "@/lib/storage";
 import GameScreen from "./GameScreen";
 import ScenarioPicker from "./ScenarioPicker";
-import ShiftScreen from "./ShiftScreen";
 import RouteScreen from "./RouteScreen";
 import TripScreen from "./TripScreen";
 
@@ -58,7 +57,6 @@ export default function GamePage({
   const { lang, t } = useApp();
   const [progress, setProgress] = useState<GameProgressMap>({});
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [shift, setShift] = useState(false);
   const [trip, setTrip] = useState(false);
   const [ruta, setRuta] = useState(false);
   const [grad, setGrad] = useState(izlazIzGrada !== undefined);
@@ -105,8 +103,6 @@ export default function GamePage({
         <RouteScreen onExit={() => setRuta(false)} />
       ) : trip ? (
         <TripScreen onExit={() => setTrip(false)} />
-      ) : shift ? (
-        <ShiftScreen onExit={() => setShift(false)} />
       ) : active ? (
         <GameScreen
           // Bez ključa bi prelazak na sljedeću situaciju zadržao stanje
@@ -129,26 +125,18 @@ export default function GamePage({
             onPick={setActiveId}
           />
 
-          {/* Ostali načini vožnje: jedna lista sa razdjelnicima, ne kartica po
-              načinu. Putovanje i ruta postoje samo uz `npm run dev`. */}
-          <GlassPanel as="section" padding="none" aria-label={t.gameTitle}>
-            <ul className="divide-y divide-glass-line">
-              {PRIKAZI_PUTOVANJE_I_RUTU && (
-                <>
-                  {/* Putovanje stoji ispod spiska, uz smjenu: obje su vožnje bez
-                      ocjene po situaciji, samo se jedna vozi u mjestu, a druga kroz
-                      zemlju. */}
-                  <NacinVoznje ikona={MapIcon} naslov={t.tripTitle} opis={t.tripDesc} dugme={t.tripStart} onClick={() => setTrip(true)} />
-                  {/* Ruta stoji uz putovanje: isti putevi, ali bez ijednog zastajanja
-                      između dionica — cijela vožnja je jedan svijet. */}
-                  <NacinVoznje ikona={Route} naslov={t.rutaTitle} opis={t.rutaDesc} dugme={t.rutaStart} onClick={() => setRuta(true)} />
-                </>
-              )}
-              {/* Smjena stoji ispod spiska: prvo se uče situacije, pa se onda vozi
-                  bez kraja. */}
-              <NacinVoznje ikona={Repeat} naslov={t.shiftTitle} opis={t.shiftDesc} dugme={t.shiftStart} onClick={() => setShift(true)} />
-            </ul>
-          </GlassPanel>
+          {/* Ostali načini vožnje, samo uz `npm run dev`: jedna lista sa
+              razdjelnicima, ne kartica po načinu. */}
+          {PRIKAZI_PUTOVANJE_I_RUTU && (
+            <GlassPanel as="section" padding="none" aria-label={t.gameTitle}>
+              <ul className="divide-y divide-glass-line">
+                <NacinVoznje ikona={MapIcon} naslov={t.tripTitle} opis={t.tripDesc} dugme={t.tripStart} onClick={() => setTrip(true)} />
+                {/* Ruta stoji uz putovanje: isti putevi, ali bez ijednog zastajanja
+                    između dionica — cijela vožnja je jedan svijet. */}
+                <NacinVoznje ikona={Route} naslov={t.rutaTitle} opis={t.rutaDesc} dugme={t.rutaStart} onClick={() => setRuta(true)} />
+              </ul>
+            </GlassPanel>
+          )}
 
           {/* „O igri" nosi ono što se nigdje drugo ne vidi, a mora se reći:
               odakle su podaci o putevima i pod kojom licencom. OpenStreetMap

@@ -27,12 +27,15 @@ import {
 import {
   clearPractice,
   loadBestExam,
+  loadExams,
   loadPractice,
   saveBestExam,
+  saveExam,
   savePractice,
   type BestExam,
   type PracticeState,
 } from "@/lib/storage";
+import { NAJMANJE_ODGOVORA, pregledSimulacija, type PregledSimulacija } from "@/lib/prosjekIspita";
 import type {
   Answer,
   AnswerRecord,
@@ -116,6 +119,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
   const [practiceStats, setPracticeStats] = useState({ correct: 0, answered: 0 });
 
   const [best, setBest] = useState<BestExam | null>(null);
+  const [simulacije, setSimulacije] = useState<PregledSimulacija | null>(null);
   const [saved, setSaved] = useState<PracticeState | null>(null);
 
   const isPractice = mode === "vjezba";
@@ -144,6 +148,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
   // Jezik čita LangProvider; ovdje se vraćaju rezultat i sačuvana vježba.
   useEffect(() => {
     setBest(loadBestExam());
+    setSimulacije(pregledSimulacija(loadExams()));
     setSaved(loadPractice());
   }, []);
 
@@ -341,7 +346,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
     return map;
   }, [pool, answers, examSlots]);
 
-  /** Zaključuje ispit, boduje i pamti najbolji rezultat. */
+  /** Zaključuje ispit, boduje i pamti rezultat. */
   const finishExam = useCallback(
     (viaTimeout: boolean) => {
       if (finishedOnce.current) return;
@@ -352,6 +357,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
       const percent = max > 0 ? Math.round((scored / max) * 100) : 0;
       saveBestExam({ percent, scored, max, passed: scored >= EXAM_PASS_POINTS });
       setBest(loadBestExam());
+      if (records.size >= NAJMANJE_ODGOVORA) setSimulacije(pregledSimulacija(saveExam(scored)));
       if (viaTimeout) setTimedOut(true);
       setSecondsLeft(null);
       setDeadline(null);
@@ -545,6 +551,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
     setScreen("landing");
     setSaved(loadPractice());
     setBest(loadBestExam());
+    setSimulacije(pregledSimulacija(loadExams()));
   }, [screen, mode, answers.size, t.confirmLeaveExam]);
 
   // Klik na logo u zaglavlju vraća na landing, uz istu potvrdu kao dugme Nazad.
@@ -640,6 +647,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
           }}
           saved={saved}
           best={best}
+          simulacije={simulacije}
           starting={starting}
         />
       )}
@@ -793,6 +801,7 @@ export default function Quiz({ compact = false, primjer }: QuizProps) {
           slots={examSlots}
           records={records}
           timedOut={timedOut}
+          simulacije={simulacije}
           onPracticeMistakes={(qs) => withLanguageNotice(() => startMistakes(qs))}
           onRestart={() => void prepareExam()}
           onBackToLanding={backToLanding}

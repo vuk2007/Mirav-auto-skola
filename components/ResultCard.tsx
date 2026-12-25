@@ -16,7 +16,9 @@ import {
   type ExamSlot,
 } from "@/lib/questions";
 import { OPTION_KEYS, type AnswerRecord, type Question } from "@/lib/types";
+import type { PregledSimulacija } from "@/lib/prosjekIspita";
 import BilingualText from "./BilingualText";
+import MojeSimulacije from "./MojeSimulacije";
 import PrijavaGreske from "./PrijavaGreske";
 import Badge from "./ui/Badge";
 import Button from "./ui/Button";
@@ -31,6 +33,8 @@ interface ResultCardProps {
   records: Map<number, AnswerRecord>;
   /** Ispit je prekinut istekom vremena. */
   timedOut: boolean;
+  /** Prosjek simulacija, sa ovom uključenom. */
+  simulacije: PregledSimulacija | null;
   /** Pokreće vježbu samo sa pitanjima koja nijesu riješena tačno. */
   onPracticeMistakes: (questions: readonly Question[]) => void;
   onRestart: () => void;
@@ -52,6 +56,7 @@ export default function ResultCard({
   slots,
   records,
   timedOut,
+  simulacije,
   onPracticeMistakes,
   onRestart,
   onBackToLanding,
@@ -182,6 +187,8 @@ export default function ResultCard({
           </div>
         </div>
       </GlassPanel>
+
+      {simulacije && <MojeSimulacije pregled={simulacije} t={t} lang={lang} />}
 
       {/* ── Gdje je kandidat slab ─────────────────────────────────────── */}
       {poOblastima.length > 0 && (

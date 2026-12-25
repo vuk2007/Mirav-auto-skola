@@ -9,14 +9,15 @@
 import type { Category } from "./categories";
 import { EXAM_TOTAL_POINTS } from "./config";
 import { isLang, type Lang } from "./i18n";
+import { procitajSimulacije, type Simulacija } from "./prosjekIspita";
 import type { PokazivaciRezim } from "./game/sim/types";
 import { SAOBRACAJ_NIVO, type Level } from "./game/sim/config";
 
 const KEY_LANG = "mirav.lang";
 const KEY_BEST = "mirav.bestExam";
+const KEY_EXAMS = "mirav.simulacije";
 const KEY_PRACTICE = "mirav.practice";
 const KEY_GAME = "mirav.game";
-const KEY_SHIFT = "mirav.smjena";
 const KEY_TRIP = "mirav.putovanje";
 const KEY_INDICATORS = "mirav.pokazivaci";
 const KEY_TRAFFIC = "mirav.saobracaj";
@@ -95,6 +96,20 @@ export function saveBestExam(result: Omit<BestExam, "date">): void {
   const prev = loadBestExam();
   if (prev && prev.percent >= result.percent) return;
   write(KEY_BEST, { ...result, date: new Date().toISOString() });
+}
+
+// ── Sve simulacije, za prosjek ───────────────────────────────────────────────
+
+/** Redom kojim su rađene. */
+export function loadExams(): Simulacija[] {
+  return procitajSimulacije(read<unknown>(KEY_EXAMS));
+}
+
+export function saveExam(scored: number): Simulacija[] {
+  // Granica samo da zapis ne raste bez kraja.
+  const sve = [...loadExams(), { scored, date: new Date().toISOString() }].slice(-300);
+  write(KEY_EXAMS, sve);
+  return sve;
 }
 
 // ── Nastavak vježbe ─────────────────────────────────────────────────────────
@@ -187,33 +202,6 @@ export function saveGameAttempt(id: string, passed: boolean, time: number): Game
   const updated = { ...all, [id]: next };
   write(KEY_GAME, updated);
   return updated;
-}
-
-// ── Najbolja smjena ─────────────────────────────────────────────────────────
-
-export interface BestShift {
-  segments: number;
-  bestStreak: number;
-  date: string;
-}
-
-export function loadBestShift(): BestShift | null {
-  const v = read<Partial<BestShift>>(KEY_SHIFT);
-  if (!v || typeof v.segments !== "number" || typeof v.date !== "string") return null;
-  return {
-    segments: v.segments,
-    bestStreak: typeof v.bestStreak === "number" ? v.bestStreak : 0,
-    date: v.date,
-  };
-}
-
-/** Upisuje samo bolji rezultat — mjeri se brojem pređenih segmenata. */
-export function saveBestShift(result: Omit<BestShift, "date">): BestShift {
-  const prev = loadBestShift();
-  if (prev && prev.segments >= result.segments) return prev;
-  const next = { ...result, date: new Date().toISOString() };
-  write(KEY_SHIFT, next);
-  return next;
 }
 
 // ── Putovanje ───────────────────────────────────────────────────────────────

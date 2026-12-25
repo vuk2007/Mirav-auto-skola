@@ -24,10 +24,6 @@ const nacini = {
     await p.locator("ul li button").first().click();
     await p.waitForSelector("main canvas", { timeout: 120000 });
   },
-  smjena: async (p) => {
-    await p.getByRole("button", { name: /^Počni smjenu$/i }).click();
-    await p.getByRole("button", { name: /^Počni smjenu$/i }).click();
-  },
   scenario: async (p) => {
     await p.locator("main ul li button").first().click();
     await p.getByRole("button", { name: /^Kreni$|^Start$/ }).click();

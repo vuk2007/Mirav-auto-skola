@@ -1,5 +1,8 @@
 /**
- * Generisanje segmenata za beskonačni mod „Smjena".
+ * Generisanje nasumičnih raskrsnica („segmenata").
+ *
+ * Nastalo za mod „Smjena", koji je uklonjen iz igre (25. 12. 2026). Ostaje jer
+ * ga koristi putovanje (`TripScreen`), a testovi njime provjeravaju pravila.
  *
  * Segment je običan `Scenario` — isti tip koji koriste napisane situacije. Time
  * cijela mašinerija (pravila, prekršaji, pokazivač, ponavljanje) radi bez
@@ -294,22 +297,4 @@ function autoput(rand: () => number, level: Level, index: number, pokusaj: numbe
 /** Cio lanac za dati broj segmenata i fiksan nivo — koristi ga fuzz test. */
 export function generateChain(seed: number, level: Level, count: number): Scenario[] {
   return Array.from({ length: count }, (_, i) => generateSegment(seed, level, i));
-}
-
-// ── Prilagođavanje težine ───────────────────────────────────────────────────
-
-export const CLEAN_TO_LEVEL_UP = 3;
-
-/**
- * Novi nivo poslije jednog segmenta.
- *
- * Tri čista segmenta zaredom podižu nivo; izgubljen život ga spušta. Nikad
- * ispod jedan i nikad iznad pet — igra se prilagođava vozaču, ne obratno.
- */
-export function nextLevel(level: Level, cleanStreak: number, lostLife: boolean): Level {
-  if (lostLife) return Math.max(1, level - 1) as Level;
-  if (cleanStreak > 0 && cleanStreak % CLEAN_TO_LEVEL_UP === 0) {
-    return Math.min(5, level + 1) as Level;
-  }
-  return level;
 }

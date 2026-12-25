@@ -117,8 +117,7 @@ export default function GameScreen({ scenario, onBack, onNext, onResult }: GameS
     [phase, outcome, scenario, seed],
   );
 
-  // Zone pokazivača na putanji — skala je u `zonesForLevel`, ista za scenario
-  // i za smjenu.
+  // Zone pokazivača na putanji — skala je u `zonesForLevel`.
   const zones = useMemo(() => zonesForLevel(scenario.difficulty, t), [scenario.difficulty, t]);
 
   const player = runner.world.vehicles.find((v) => v.kind === "player");

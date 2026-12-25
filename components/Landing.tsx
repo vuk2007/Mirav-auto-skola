@@ -5,10 +5,12 @@ import type { ReactNode } from "react";
 import type { Category } from "@/lib/categories";
 import { EXAM_MINUTES, EXAM_PASS_POINTS, EXAM_QUESTION_COUNT, EXAM_TOTAL_POINTS } from "@/lib/config";
 import type { Dict, Lang } from "@/lib/i18n";
+import type { PregledSimulacija } from "@/lib/prosjekIspita";
 import type { BestExam, PracticeState } from "@/lib/storage";
 import type { ChoiceQuestion } from "@/lib/types";
 import CategoryChips from "./CategoryChips";
 import GradKartica from "./GradKartica";
+import MojeSimulacije from "./MojeSimulacije";
 import ProbnoPitanje from "./ProbnoPitanje";
 import Button from "./ui/Button";
 import SectionLabel from "./ui/SectionLabel";
@@ -28,6 +30,8 @@ interface LandingProps {
   /** Sačuvana vježba, ako postoji — nudi „Nastavi gdje si stao". */
   saved: PracticeState | null;
   best: BestExam | null;
+  /** Prosjek simulacija; `null` dok nema nijedne. */
+  simulacije: PregledSimulacija | null;
   /** Učitavanje baze poslije klika na „Počni". */
   starting: boolean;
 }
@@ -55,6 +59,7 @@ export default function Landing({
   onStartGrad,
   saved,
   best,
+  simulacije,
   starting,
 }: LandingProps) {
   const ispitMeta = `${EXAM_QUESTION_COUNT} ${t.metaQuestions} · ${EXAM_MINUTES} ${t.metaMinutes} · ${t.metaPass} ${EXAM_PASS_POINTS}/${EXAM_TOTAL_POINTS}`;
@@ -122,6 +127,12 @@ export default function Landing({
               disabled={starting}
             />
           </section>
+
+          {simulacije && (
+            <div className="mt-3">
+              <MojeSimulacije pregled={simulacije} t={t} lang={lang} />
+            </div>
+          )}
 
           <div className="mt-3">
             <GradKartica t={t} onClick={onStartGrad} disabled={starting} />
