@@ -526,23 +526,19 @@ isto kao `questions.json`.
 
 ### Brend
 
-Logo je [`public/mirav-logo.png`](public/mirav-logo.png) — tamnoplavi logotip na **prozirnoj**
-podlozi, **2400×686** (77% piksela je prozirno, nijedan bijeli). Ide direktno na svijetlo
-zaglavlje, bez pločice i bez zaobljenja.
+Logo je vektor, izvučen iz fajlova škole za štampu (25. 12. 2026). Original je crn; na sajtu
+nosi iste boje kao i prethodni logo:
 
-> Kroz razvoj su se smjenjivale tri verzije: plavi logotip 201×79 (prozirno, ali nizak),
-> zatim bijeli na plavoj sa upečenom pozadinom 251×108 (morao je stajati kao pločica), pa
-> ova. Zato u istoriji postoje dva različita tretmana zaglavlja — mjerodavan je ovaj.
+| Fajl | Gdje | Boje |
+|---|---|---|
+| [`public/mirav-logo.svg`](public/mirav-logo.svg) | zaglavlje, svijetla tema | `#183d73` |
+| [`public/mirav-logo-tamni.svg`](public/mirav-logo-tamni.svg) | zaglavlje, tamna tema | `#5b8cff`, a „AUTO ŠKOLA" `#f2f5fa` |
+| [`app/icon.svg`](app/icon.svg), `app/icon.png` | ikonica kartice, samo znak | bijelo na `#2f6fd0` |
+| `app/apple-icon.png`, `app/favicon.ico` | iPhone (bez zaobljenih uglova, sam ih reže) i stariji browseri | isto |
 
-Visina u zaglavlju je `h-9 sm:h-10` (36 / 40 px). Sadržaj ide od ivice do ivice platna
-(gornja i donja margina su 0), pa je to dovoljno da natpis bude iste veličine kao ranije;
-prethodna verzija je tražila 48/56 px jer je logo zauzimao samo 56% visine svog platna.
-Širina ispadne 126 / 140 px.
-
-Rezolucija je oko **deset puta veća** od prvog logotipa, pa nema zamućenja na retina
-ekranima. Ako MIRAV pošalje SVG, dovoljno je zamijeniti fajl i skinuti `width`/`height` —
-putanja se referiše na jednom mjestu
-([`components/BrandHeader.tsx`](components/BrandHeader.tsx)).
+Podloga je prozirna. Boja se mijenja u `fill` (znak, ime i „AUTO ŠKOLA" su odvojene
+putanje), a visina u [`components/BrandHeader.tsx`](components/BrandHeader.tsx)
+(`h-10 sm:h-11`, 40 / 44 px).
 
 **Dvije plave.** Plava u logu je `#183d73` (tamna mornarska), a token `--blue` je `#2f6fd0`
 (svjetlija, koristi se za dugmad, oznake i romb). Vide se jedna pored druge u zaglavlju.
@@ -550,8 +546,7 @@ Token nije mijenjan jer je biran po kontrastu: `#2f6fd0` na bijelom daje ~4,9:1 
 WCAG AA, dok bi `#183d73` bio nepotrebno taman za dugmad. Ako MIRAV želi da se usaglase,
 to je odluka o brendu, ne tehnička — vidi „Prije objave".
 
-Favicon je [`app/icon.svg`](app/icon.svg) — logotip je izdužen pa bi u kvadratnoj ikoni bio
-nečitak, umjesto njega je inicijal na brend plavoj sa žutim rombom.
+Ikonica nosi samo znak: cio logo je izdužen, pa bi u kvadratu bio nečitak.
 
 ### Uputstvo prije ispita
 

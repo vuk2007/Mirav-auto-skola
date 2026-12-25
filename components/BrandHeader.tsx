@@ -16,11 +16,10 @@ import { LinkKazne } from "./PenaltyLoader";
  * izbor jezika, literaturu i spisak kazni. Od širine `sm` sve to stoji u
  * traci, bez menija.
  *
- * U tamnoj temi logo je dvobojna varijanta (`public/mirav-logo-tamni.png`,
- * pravi je scripts/gen-logo-tamni.mjs iz originala), u svijetloj original
- * škole (`public/mirav-logo.png`). Oba su u stranici, a CSS pokazuje jedan,
- * pa nema treptaja pri učitavanju. Ako MIRAV pošalje SVG, dovoljno je
- * zamijeniti te fajlove.
+ * U tamnoj temi logo je dvobojna varijanta (`public/mirav-logo-tamni.svg`), u
+ * svijetloj tamnoplava (`public/mirav-logo.svg`). Oba su u stranici, a CSS
+ * pokazuje jedan, pa nema treptaja pri učitavanju. Isti su crtež, razlikuju se
+ * samo boje (`fill`).
  */
 export default function BrandHeader() {
   const { goHome, t, setLiteratureOpen } = useApp();
@@ -72,18 +71,18 @@ export default function BrandHeader() {
           className="flex-none rounded-sm transition-opacity duration-200 hover:opacity-85"
         >
           <Image
-            src="/mirav-logo-tamni.png"
+            src="/mirav-logo-tamni.svg"
             alt="Auto-škola MIRAV"
-            width={2400}
-            height={686}
+            width={1400}
+            height={376}
             priority
             className="h-10 w-auto sm:h-11 svijetla:hidden"
           />
           <Image
-            src="/mirav-logo.png"
+            src="/mirav-logo.svg"
             alt="Auto-škola MIRAV"
-            width={2400}
-            height={686}
+            width={1400}
+            height={376}
             priority
             className="hidden h-10 w-auto sm:h-11 svijetla:block"
           />
